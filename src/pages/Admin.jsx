@@ -19,6 +19,12 @@ function Admin() {
   const [services, setServices] = useState([]);
   const [loadingServices, setLoadingServices] = useState(true);
   const [serviceError, setServiceError] = useState("");
+  // ENQUIRIES
+  const [enquiries, setEnquiries] = useState([]);
+  const [loadingEnquiries, setLoadingEnquiries] = useState(true);
+  const [enquiryError, setEnquiryError] = useState("");
+  const [selectedEnquiry, setSelectedEnquiry] = useState(null);
+  const [enquiryStatusFilter, setEnquiryStatusFilter] = useState("All");
 
   // SEARCH AND FILTERS
   const [searchTerm, setSearchTerm] = useState("");
@@ -124,11 +130,31 @@ function Admin() {
 
     setLoadingServices(false);
   };
+  // FETCH CUSTOMER ENQUIRIES
+  const fetchEnquiries = async () => {
+    setLoadingEnquiries(true);
+    setEnquiryError("");
 
+    const { data, error } = await supabase
+      .from("contact_messages")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Enquiry loading error:", error);
+      setEnquiryError(error.message);
+      setLoadingEnquiries(false);
+      return;
+    }
+
+    setEnquiries(data || []);
+    setLoadingEnquiries(false);
+  };
   // INITIAL DATA LOAD
   useEffect(() => {
-    fetchAppointments();
-    fetchServices();
+  fetchAppointments();
+  fetchServices();
+  fetchEnquiries();
 
     const getAdminDetails = async () => {
       const { data, error } = await supabase.auth.getUser();
@@ -217,6 +243,7 @@ function Admin() {
   };
 
   // APPOINTMENT SEARCH, FILTER AND SORT
+  
   const filteredAppointments = appointments
     .filter((appointment) => {
       const search = searchTerm.toLowerCase().trim();
@@ -268,6 +295,29 @@ function Admin() {
         ? dateTimeA.localeCompare(dateTimeB)
         : dateTimeB.localeCompare(dateTimeA);
     });
+      // FILTER CUSTOMER ENQUIRIES
+  const filteredEnquiries = enquiries.filter((enquiry) => {
+    const search = searchTerm.toLowerCase().trim();
+
+    const searchableText = [
+      enquiry.name,
+      enquiry.email,
+      enquiry.phone,
+      enquiry.subject,
+      enquiry.message,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+
+    const matchesSearch = searchableText.includes(search);
+
+    const matchesStatus =
+      enquiryStatusFilter === "All" ||
+      enquiry.status === enquiryStatusFilter;
+
+    return matchesSearch && matchesStatus;
+  });
 
   // APPOINTMENT STATUS UPDATE
   const updateStatus = async (id, newStatus) => {
@@ -290,7 +340,27 @@ function Admin() {
         : previous
     );
   };
+// UPDATE ENQUIRY STATUS
+const updateEnquiryStatus = async (id, newStatus) => {
+  const { error } = await supabase
+    .from("contact_messages")
+    .update({ status: newStatus })
+    .eq("id", id);
 
+  if (error) {
+    console.error("Enquiry status update error:", error.message);
+    alert("Unable to update enquiry status. Please try again.");
+    return;
+  }
+
+  await fetchEnquiries();
+
+  setSelectedEnquiry((previous) =>
+    previous && previous.id === id
+      ? { ...previous, status: newStatus }
+      : previous
+  );
+};
   // EXPORT APPOINTMENTS TO CSV
   const exportAppointments = () => {
     if (filteredAppointments.length === 0) {
@@ -653,24 +723,33 @@ function Admin() {
           </button>
         </div>
 
-        <nav className="admin-nav">
-          {["Dashboard", "Appointments", "Customers", "Services", "Profile"].map(
-            (tab) => (
-              <button
-                key={tab}
-                className={activeTab === tab ? "active" : ""}
-                onClick={() => {
-                  setActiveTab(tab);
-                  setSearchTerm("");
-                  setAppointmentStatusFilter("All");
-                  setAppointmentDateFilter("");
-                }}
-              >
-                {tab}
-              </button>
-            )
+        
+<nav className="admin-nav">
+  {["Dashboard", "Appointments", "Customers", "Enquiries", "Services", "Profile"].map(
+    (tab) => (
+      <button
+        key={tab}
+        className={activeTab === tab ? "active" : ""}
+        onClick={() => {
+          setActiveTab(tab);
+          setSearchTerm("");
+          setAppointmentStatusFilter("All");
+          setAppointmentDateFilter("");
+        }}
+      >
+        <span>{tab}</span>
+
+        {tab === "Enquiries" &&
+          enquiries.filter((enquiry) => enquiry.status === "New").length > 0 && (
+            <span className="enquiry-notification">
+              {enquiries.filter((enquiry) => enquiry.status === "New").length}
+            </span>
           )}
-        </nav>
+      </button>
+    )
+  )}
+</nav>
+
 
         <div className="admin-sidebar-footer">
           <span>LUMIÈRE BEAUTY & SPA</span>
@@ -1187,7 +1266,128 @@ function Admin() {
               )}
             </section>
           )}
+{/* ENQUIRIES SECTION */}
 
+{/* ENQUIRIES SECTION */}
+{activeTab === "Enquiries" && (
+  <section className="admin-table-section enquiries-section">
+    <div className="section-heading enquiries-heading">
+      <div>
+        <span className="section-label">CUSTOMER MESSAGES</span>
+        <h2>Customer Enquiries</h2>
+        <p>
+          Manage questions and messages received through LUMIÈRE.
+        </p>
+      </div>
+
+      <button
+        className="enquiry-refresh-btn"
+        onClick={fetchEnquiries}
+      >
+        ↻ Refresh
+      </button>
+    </div>
+
+    {loadingEnquiries ? (
+      <div className="admin-loading">Loading enquiries...</div>
+    ) : enquiryError ? (
+      <div className="admin-error">
+        <p>{enquiryError}</p>
+        <button onClick={fetchEnquiries}>Try Again</button>
+      </div>
+    ) : (
+      <>
+        <div className="appointment-filters">
+          <input
+            type="text"
+            placeholder="Search by name, email or subject..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+
+          <select
+            value={enquiryStatusFilter}
+            onChange={(e) => setEnquiryStatusFilter(e.target.value)}
+          >
+            <option value="All">All Enquiries</option>
+            <option value="New">New</option>
+            <option value="Read">Read</option>
+            <option value="Responded">Responded</option>
+          </select>
+        </div>
+
+        <p className="appointment-result-count">
+          Showing {filteredEnquiries.length} enquiries
+        </p>
+
+        <div className="table-wrapper">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Subject</th>
+                <th>Submitted</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {filteredEnquiries.length === 0 ? (
+                <tr>
+                  <td colSpan="5" className="empty-appointments">
+                    No enquiries found.
+                  </td>
+                </tr>
+              ) : (
+                filteredEnquiries.map((enquiry) => (
+                  <tr key={enquiry.id}>
+                    <td>
+                      <strong>{enquiry.name}</strong>
+                      <br />
+                      <span className="enquiry-email">
+                        {enquiry.email}
+                      </span>
+                    </td>
+
+                    <td>{enquiry.subject}</td>
+
+                    <td>
+                      {new Date(enquiry.created_at).toLocaleDateString("en-IN")}
+                    </td>
+
+                    <td>
+                      <span
+                        className={`enquiry-status ${enquiry.status.toLowerCase()}`}
+                      >
+                        {enquiry.status}
+                      </span>
+                    </td>
+
+                    <td>
+                      <button
+                        className="enquiry-view-btn"
+                        onClick={() => {
+                          setSelectedEnquiry(enquiry);
+
+                          if (enquiry.status === "New") {
+                            updateEnquiryStatus(enquiry.id, "Read");
+                          }
+                        }}
+                      >
+                        View Details
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </>
+    )}
+  </section>
+)}
           {/* SERVICES */}
           {activeTab === "Services" && (
             <section className="admin-table-section">
@@ -1544,6 +1744,105 @@ function Admin() {
                 <button
                   className="modal-done-btn"
                   onClick={() => setSelectedAppointment(null)}
+                >
+                  Close Details
+                </button>
+              </div>
+            </div>
+          </div>
+                )}
+
+        {/* ENQUIRY DETAILS POPUP */}
+        {selectedEnquiry && (
+          <div
+            className="appointment-modal-overlay"
+            onClick={() => setSelectedEnquiry(null)}
+          >
+            <div
+              className="appointment-modal"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <button
+                className="modal-close"
+                onClick={() => setSelectedEnquiry(null)}
+              >
+                ×
+              </button>
+
+              <span className="section-label">LUMIÈRE BEAUTY & SPA</span>
+
+              <h2>Enquiry Details</h2>
+
+              <div className="appointment-detail-list">
+                <div>
+                  <span>Enquiry ID</span>
+                  <strong>{selectedEnquiry.id}</strong>
+                </div>
+
+                <div>
+                  <span>Customer Name</span>
+                  <strong>{selectedEnquiry.name}</strong>
+                </div>
+
+                <div>
+                  <span>Email Address</span>
+                  <strong>{selectedEnquiry.email}</strong>
+                </div>
+
+                <div>
+                  <span>Phone Number</span>
+                  <strong>{selectedEnquiry.phone || "Not provided"}</strong>
+                </div>
+
+                <div>
+                  <span>Subject</span>
+                  <strong>{selectedEnquiry.subject}</strong>
+                </div>
+
+                <div>
+                  <span>Message</span>
+                  <strong>{selectedEnquiry.message}</strong>
+                </div>
+
+                <div>
+                  <span>Submitted On</span>
+                  <strong>
+                    {new Date(selectedEnquiry.created_at).toLocaleString("en-IN")}
+                  </strong>
+                </div>
+
+                <div>
+                  <span>Enquiry Status</span>
+                  <strong>{selectedEnquiry.status}</strong>
+                </div>
+              </div>
+
+              <div className="appointment-actions">
+                {selectedEnquiry.status !== "Responded" && (
+                  <button
+                    className="confirm-btn"
+                    onClick={() =>
+                      updateEnquiryStatus(selectedEnquiry.id, "Responded")
+                    }
+                  >
+                    Mark as Responded
+                  </button>
+                )}
+
+                {selectedEnquiry.email && (
+                  <a
+                    className="confirm-btn"
+                    href={`mailto:${selectedEnquiry.email}?subject=${encodeURIComponent(
+                      "Re: " + selectedEnquiry.subject
+                    )}`}
+                  >
+                    Email Customer
+                  </a>
+                )}
+
+                <button
+                  className="modal-done-btn"
+                  onClick={() => setSelectedEnquiry(null)}
                 >
                   Close Details
                 </button>

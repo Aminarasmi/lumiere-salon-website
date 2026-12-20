@@ -18,6 +18,8 @@ function Booking() {
   const [loadingServices, setLoadingServices] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [bookedAppointments, setBookedAppointments] = useState([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -43,18 +45,50 @@ function Booking() {
     "06:00 PM",
   ];
 
-  // Fetch services from Supabase
+  // Convert database time into booking form format
+  const formatTime = (value) => {
+    const [hours, minutes] = value.split(":").map(Number);
+
+    const period = hours >= 12 ? "PM" : "AM";
+    const displayHour = hours % 12 || 12;
+
+    return `${String(displayHour).padStart(2, "0")}:${String(
+      minutes
+    ).padStart(2, "0")} ${period}`;
+  };
+
+  // Convert booking form time into database format
+  const convertTime = (time) => {
+    const [timePart, period] = time.split(" ");
+    let [hours, minutes] = timePart.split(":").map(Number);
+
+    if (period === "PM" && hours !== 12) {
+      hours += 12;
+    }
+
+    if (period === "AM" && hours === 12) {
+      hours = 0;
+    }
+
+    return `${String(hours).padStart(2, "0")}:${String(
+      minutes
+    ).padStart(2, "0")}:00`;
+  };
+
+  // Fetch active services from Supabase
   useEffect(() => {
     const fetchServices = async () => {
       const { data, error } = await supabase
         .from("services")
-        .select("id, name, category, description, price")
+        .select("id, name, category, description, price, duration")
         .eq("is_active", true)
         .order("name");
 
       if (error) {
         console.error("Error loading booking services:", error.message);
-        setErrorMessage("Unable to load services. Please try again later.");
+        setErrorMessage(
+          "Unable to load services. Please try again later."
+        );
       } else {
         setAvailableServices(data || []);
       }
@@ -64,6 +98,47 @@ function Booking() {
 
     fetchServices();
   }, []);
+
+  // Fetch booked appointments whenever the selected date changes
+  useEffect(() => {
+    let isActive = true;
+
+    const fetchBookedAppointments = async () => {
+      if (!formData.date) {
+        setBookedAppointments([]);
+        setLoadingSlots(false);
+        return;
+      }
+
+      setLoadingSlots(true);
+
+      const { data, error } = await supabase
+        .from("appointments")
+        .select("appointment_time, duration_minutes")
+        .eq("appointment_date", formData.date)
+        .neq("status", "Cancelled");
+
+      if (!isActive) return;
+
+      if (error) {
+        console.error("Availability loading error:", error.message);
+        setBookedAppointments([]);
+        setErrorMessage(
+          "Unable to check appointment availability. Please try again."
+        );
+      } else {
+        setBookedAppointments(data || []);
+      }
+
+      setLoadingSlots(false);
+    };
+
+    fetchBookedAppointments();
+
+    return () => {
+      isActive = false;
+    };
+  }, [formData.date]);
 
   // Group services by category
   const serviceOptions = {};
@@ -80,6 +155,7 @@ function Booking() {
     (service) => service.name === formData.service
   );
 
+  // Handle form changes
   const handleChange = (event) => {
     const { name, value } = event.target;
 
@@ -87,27 +163,54 @@ function Booking() {
       ...previous,
       [name]: value,
       ...(name === "category" ? { service: "" } : {}),
+      ...(name === "date" ? { time: "" } : {}),
+      ...(name === "service" ? { time: "" } : {}),
     }));
 
     setErrorMessage("");
   };
 
-  // Convert "09:00 AM" into database time format "09:00:00"
-  const convertTime = (time) => {
-    const [timePart, period] = time.split(" ");
-    let [hours, minutes] = timePart.split(":").map(Number);
+  // Check whether a new appointment overlaps an existing appointment
+  const isSlotUnavailable = (slot) => {
+    if (!selectedService || !slot) return false;
 
-    if (period === "PM" && hours !== 12) {
-      hours += 12;
-    }
+    const candidateStart = convertTime(slot)
+      .split(":")
+      .slice(0, 2)
+      .map(Number);
 
-    if (period === "AM" && hours === 12) {
-      hours = 0;
-    }
+    const candidateStartMinutes =
+      candidateStart[0] * 60 + candidateStart[1];
 
-    return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:00`;
+    const candidateEndMinutes =
+      candidateStartMinutes + Number(selectedService.duration);
+
+    return bookedAppointments.some((appointment) => {
+      if (
+        appointment.duration_minutes === null ||
+        Number(appointment.duration_minutes) <= 0
+      ) {
+        return true;
+      }
+
+      const [hours, minutes] = appointment.appointment_time
+        .split(":")
+        .map(Number);
+
+      const bookedStartMinutes = hours * 60 + minutes;
+
+      const bookedEndMinutes =
+        bookedStartMinutes + Number(appointment.duration_minutes);
+
+      // Check whether the two appointment periods overlap
+      return (
+        candidateStartMinutes < bookedEndMinutes &&
+        bookedStartMinutes < candidateEndMinutes
+      );
+    });
   };
 
+  // Handle appointment submission
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -116,8 +219,24 @@ function Booking() {
       return;
     }
 
+    if (!formData.date || !formData.time) {
+      setErrorMessage(
+        "Please select an appointment date and time."
+      );
+      return;
+    }
+
+    if (isSlotUnavailable(formData.time)) {
+      setErrorMessage(
+        "This appointment overlaps with another booking. Please choose another time."
+      );
+      return;
+    }
+
     setSubmitting(true);
     setErrorMessage("");
+
+    const appointmentTime = convertTime(formData.time);
 
     // Save appointment in Supabase
     const { error } = await supabase
@@ -130,23 +249,44 @@ function Booking() {
           service_id: selectedService.id,
           service_name: selectedService.name,
           appointment_date: formData.date,
-          appointment_time: convertTime(formData.time),
+          appointment_time: appointmentTime,
           message: formData.message.trim(),
           status: "Pending",
         },
       ]);
 
     if (error) {
-      console.error("Error saving appointment:", error.message);
-      setErrorMessage(
-        "We could not save your appointment. Please try again."
-      );
+      console.error("Error saving appointment:", error);
+
+      // 23505 = duplicate appointment start time
+      // 23P01 = overlapping appointment duration
+      if (error.code === "23505" || error.code === "23P01") {
+        setErrorMessage(
+          "Sorry, this appointment time is no longer available. Please choose another time."
+        );
+
+        // Refresh availability after a booking conflict
+        const { data } = await supabase
+          .from("appointments")
+          .select("appointment_time, duration_minutes")
+          .eq("appointment_date", formData.date)
+          .neq("status", "Cancelled");
+
+        if (data) {
+          setBookedAppointments(data);
+        }
+      } else {
+        setErrorMessage(
+          "We could not save your appointment. Please try again."
+        );
+      }
+
       setSubmitting(false);
       return;
     }
 
     // Continue to the existing payment page
-        navigate("/payment", {
+    navigate("/payment", {
       state: {
         ...formData,
         price: Number(selectedService.price),
@@ -158,7 +298,9 @@ function Booking() {
     <main className="booking-page">
       <section className="booking-hero">
         <span className="section-label">YOUR MOMENT OF SELF-CARE</span>
-        <h1>Book an <em>Experience.</em></h1>
+        <h1>
+          Book an <em>Experience.</em>
+        </h1>
         <p>
           A little time for yourself can make all the difference.
           Reserve your moment with LUMIÈRE.
@@ -315,16 +457,50 @@ function Booking() {
                     name="time"
                     value={formData.time}
                     onChange={handleChange}
+                    disabled={
+                      !formData.date ||
+                      !selectedService ||
+                      loadingSlots
+                    }
                     required
                   >
-                    <option value="">Select a time</option>
+                    <option value="">
+                      {!formData.date
+                        ? "Select a date first"
+                        : !selectedService
+                        ? "Select a treatment first"
+                        : loadingSlots
+                        ? "Checking availability..."
+                        : "Select Time"}
+                    </option>
 
-                    {timeSlots.map((time) => (
-                      <option key={time} value={time}>
-                        {time}
-                      </option>
-                    ))}
+                    {timeSlots.map((time) => {
+                      const unavailable = isSlotUnavailable(time);
+
+                      return (
+                        <option
+                          key={time}
+                          value={time}
+                          disabled={unavailable}
+                        >
+                          {time}
+                          {unavailable ? " — Unavailable" : ""}
+                        </option>
+                      );
+                    })}
                   </select>
+
+                  {formData.date &&
+                    selectedService &&
+                    !loadingSlots && (
+                      <small>
+                        {timeSlots.every((time) =>
+                          isSlotUnavailable(time)
+                        )
+                          ? "No appointment times are available for this treatment on this date."
+                          : "Unavailable times are disabled based on existing appointment durations."}
+                      </small>
+                    )}
                 </div>
               </div>
             </div>
@@ -366,7 +542,7 @@ function Booking() {
               <button
                 type="submit"
                 className="booking-submit"
-                disabled={submitting}
+                disabled={submitting || loadingSlots || loadingServices}
               >
                 {submitting
                   ? "SAVING APPOINTMENT..."
