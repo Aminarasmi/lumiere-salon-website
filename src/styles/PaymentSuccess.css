@@ -1,0 +1,126 @@
+
+.payment-success-page {
+  min-height: 80vh;
+  background: #faf8f5;
+  padding: 80px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #39332f;
+}
+
+.payment-success-card {
+  background: #fff;
+  width: 100%;
+  max-width: 650px;
+  padding: 55px 45px;
+  text-align: center;
+  border: 1px solid #eee7df;
+}
+
+.success-check {
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  border: 1px solid #a18469;
+  color: #96785e;
+  font-size: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 25px;
+}
+
+.payment-success-card .section-label {
+  letter-spacing: 3px;
+  font-size: 11px;
+  color: #a18469;
+}
+
+.payment-success-card h1 {
+  font-family: Georgia, serif;
+  font-size: 48px;
+  font-weight: 400;
+  margin: 20px 0 10px;
+}
+
+.payment-success-card h2 {
+  font-family: Georgia, serif;
+  font-size: 21px;
+  font-weight: 400;
+}
+
+.payment-success-card > p {
+  color: #82786f;
+  font-size: 14px;
+  line-height: 1.8;
+  margin: 18px 0;
+}
+
+.success-booking-details {
+  background: #faf8f5;
+  padding: 25px;
+  margin: 30px 0;
+  text-align: left;
+}
+
+.success-booking-details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 13px 0;
+  border-bottom: 1px solid #e9e2da;
+  font-size: 13px;
+}
+
+.success-booking-details div:last-child {
+  border-bottom: none;
+}
+
+.success-booking-details span {
+  color: #82786f;
+}
+
+.success-booking-details strong {
+  text-align: right;
+  font-weight: 500;
+}
+
+.payment-success-card .success-note {
+  font-size: 11px;
+}
+
+.success-home-button {
+  display: inline-block;
+  background: #302722;
+  color: white;
+  padding: 16px 35px;
+  text-decoration: none;
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-top: 15px;
+  transition: 0.3s;
+}
+.success-home-button {
+  display: block;
+  text-align: center;
+  margin-top: 15px;
+}
+
+.success-home-button:hover {
+  background: #96785e;
+}
+
+@media (max-width: 600px) {
+  .payment-success-card {
+    padding: 40px 20px;
+  }
+
+  .payment-success-card h1 {
+    font-size: 38px;
+  }
+
+  .success-booking-details div {
+    font-size: 12px;
+  }
+}

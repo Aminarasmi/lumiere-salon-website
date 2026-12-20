@@ -1,0 +1,150 @@
+
+.payment-page {
+  min-height: 85vh;
+  padding: 80px 8%;
+  background: #faf8f5;
+  color: #39332f;
+}
+
+.payment-container {
+  max-width: 1100px;
+  margin: auto;
+}
+
+.payment-heading {
+  text-align: center;
+  margin-bottom: 55px;
+}
+
+.payment-heading span {
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: #a18469;
+}
+
+.payment-heading h1 {
+  font-family: Georgia, serif;
+  font-size: 42px;
+  font-weight: 400;
+  margin: 15px 0;
+}
+
+.payment-heading p {
+  color: #82786f;
+}
+
+.payment-content {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 40px;
+}
+
+.payment-methods,
+.payment-summary {
+  background: #fff;
+  padding: 35px;
+  border: 1px solid #eee7df;
+}
+
+.payment-methods h2,
+.payment-summary h2 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  margin-bottom: 15px;
+}
+
+.payment-methods > p {
+  color: #82786f;
+  margin-bottom: 25px;
+}
+
+.payment-option {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  border: 1px solid #e9e2da;
+  padding: 20px;
+  margin-bottom: 15px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.payment-option.selected {
+  border-color: #a18469;
+  background: #faf8f5;
+}
+
+.payment-option input {
+  accent-color: #96785e;
+}
+
+.payment-option h3 {
+  font-size: 15px;
+  font-weight: 500;
+  margin-bottom: 5px;
+}
+
+.payment-option span {
+  font-size: 12px;
+  color: #82786f;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin: 22px 0;
+  font-size: 13px;
+}
+
+.summary-row span:first-child {
+  color: #82786f;
+}
+
+.summary-total {
+  border-top: 1px solid #eee7df;
+  padding-top: 25px;
+  margin-top: 30px;
+}
+
+.summary-total h2 {
+  font-size: 30px;
+  margin-top: 10px;
+}
+
+.payment-summary button {
+  width: 100%;
+  padding: 16px;
+  background: #96785e;
+  color: white;
+  border: none;
+  margin-top: 15px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: 0.3s;
+}
+
+.payment-summary button:hover {
+  background: #70583f;
+}
+
+.secure-note {
+  text-align: center;
+  font-size: 11px;
+  color: #82786f;
+  margin-top: 20px;
+}
+
+@media (max-width: 768px) {
+  .payment-page {
+    padding: 50px 5%;
+  }
+
+  .payment-heading h1 {
+    font-size: 32px;
+  }
+
+  .payment-content {
+    grid-template-columns: 1fr;
+  }
+}
