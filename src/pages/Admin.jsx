@@ -25,6 +25,7 @@ function Admin() {
   const [appointmentStatusFilter, setAppointmentStatusFilter] = useState("All");
   const [appointmentDateFilter, setAppointmentDateFilter] = useState("");
   const [appointmentSortOrder, setAppointmentSortOrder] = useState("Newest");
+
   // APPOINTMENT MODAL
   const [selectedAppointment, setSelectedAppointment] = useState(null);
 
@@ -156,6 +157,7 @@ function Admin() {
       customerMap.set(email, {
         name: booking.name || "Guest",
         email: booking.email,
+        normalizedEmail: email,
         phone: booking.phone || "Not provided",
         totalBookings: 1,
       });
@@ -163,86 +165,109 @@ function Admin() {
   });
 
   const customers = Array.from(customerMap.values()).map((customer) => {
-  const customerAppointments = appointments.filter(
-    (appointment) => appointment.email === customer.email
-  );
-
-  const lastAppointment = customerAppointments
-    .map((appointment) => appointment.date)
-    .sort()
-    .reverse()[0];
-
-  const totalSpending = customerAppointments
-    .filter((appointment) => appointment.status !== "Cancelled")
-    .reduce(
-      (total, appointment) => total + (Number(appointment.price) || 0),
-      0
+    const customerAppointments = appointments.filter(
+      (appointment) =>
+        (appointment.email || "").trim().toLowerCase() ===
+        customer.normalizedEmail
     );
 
-  return {
-    ...customer,
-    lastAppointment,
-    totalSpending,
-  };
-});
+    const lastAppointment = customerAppointments
+      .map((appointment) => appointment.date)
+      .filter(Boolean)
+      .sort()
+      .reverse()[0];
 
-const filteredCustomers = customers.filter((customer) =>
-  `${customer.name} ${customer.email} ${customer.phone}`
-    .toLowerCase()
-    .includes(searchTerm.toLowerCase().trim())
-);
-  // APPOINTMENT SEARCH AND FILTERS
+    const totalSpending = customerAppointments
+      .filter((appointment) => appointment.status !== "Cancelled")
+      .reduce(
+        (total, appointment) =>
+          total + (Number(appointment.price) || 0),
+        0
+      );
 
-const serviceCounts = appointments.reduce((counts, appointment) => {
-  const service = appointment.service || "Unknown";
-  counts[service] = (counts[service] || 0) + 1;
-  return counts;
-}, {});
-
-const mostBookedService = Object.entries(serviceCounts).sort(
-  (a, b) => b[1] - a[1]
-)[0];
-
-// APPOINTMENT STATUS BREAKDOWN
-const appointmentBreakdown = {
-  Pending: appointments.filter((a) => a.status === "Pending").length,
-  Confirmed: appointments.filter((a) => a.status === "Confirmed").length,
-  Cancelled: appointments.filter((a) => a.status === "Cancelled").length,
-};
-const filteredAppointments = appointments
-  .filter((appointment) => {
-    const search = searchTerm.toLowerCase().trim();
-
-    const searchableDetails = [
-      appointment.name,
-      appointment.email,
-      appointment.phone,
-      appointment.service,
-      appointment.category,
-    ]
-      .join(" ")
-      .toLowerCase();
-
-    const matchesSearch = searchableDetails.includes(search);
-
-    const matchesStatus =
-      appointmentStatusFilter === "All" ||
-      appointment.status === appointmentStatusFilter;
-
-    const matchesDate =
-      !appointmentDateFilter ||
-      appointment.date === appointmentDateFilter;
-
-    return matchesSearch && matchesStatus && matchesDate;
-  })
-  .sort((a, b) => {
-    const dateA = new Date(`${a.date}T${a.time}`).getTime();
-    const dateB = new Date(`${b.date}T${b.time}`).getTime();
-
-    return appointmentSortOrder === "Oldest"
-      ? dateA - dateB
-      : dateB - dateA;
+    return {
+      ...customer,
+      lastAppointment,
+      totalSpending,
+    };
   });
+
+  const filteredCustomers = customers.filter((customer) =>
+    `${customer.name} ${customer.email} ${customer.phone}`
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase().trim())
+  );
+
+  // MOST BOOKED SERVICE
+  const serviceCounts = appointments.reduce((counts, appointment) => {
+    const service = appointment.service || "Unknown";
+    counts[service] = (counts[service] || 0) + 1;
+    return counts;
+  }, {});
+
+  const mostBookedService = Object.entries(serviceCounts).sort(
+    (a, b) => b[1] - a[1]
+  )[0];
+
+  // APPOINTMENT STATUS BREAKDOWN
+  const appointmentBreakdown = {
+    Pending: appointments.filter((a) => a.status === "Pending").length,
+    Confirmed: appointments.filter((a) => a.status === "Confirmed").length,
+    Cancelled: appointments.filter((a) => a.status === "Cancelled").length,
+  };
+
+  // APPOINTMENT SEARCH, FILTER AND SORT
+  const filteredAppointments = appointments
+    .filter((appointment) => {
+      const search = searchTerm.toLowerCase().trim();
+
+      const searchableDetails = [
+        appointment.name,
+        appointment.email,
+        appointment.phone,
+        appointment.service,
+        appointment.category,
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      const matchesSearch = searchableDetails.includes(search);
+
+      const matchesStatus =
+        appointmentStatusFilter === "All" ||
+        appointment.status === appointmentStatusFilter;
+
+      const matchesDate =
+        !appointmentDateFilter ||
+        appointment.date === appointmentDateFilter;
+
+      return matchesSearch && matchesStatus && matchesDate;
+    })
+    .sort((a, b) => {
+      // Sort by the actual booking creation timestamp.
+      const createdA = a.createdAt
+        ? new Date(a.createdAt).getTime()
+        : 0;
+
+      const createdB = b.createdAt
+        ? new Date(b.createdAt).getTime()
+        : 0;
+
+      // Newest booking first or oldest booking first.
+      if (createdA !== createdB) {
+        return appointmentSortOrder === "Oldest"
+          ? createdA - createdB
+          : createdB - createdA;
+      }
+
+      // If booking timestamps are identical, use appointment date and time.
+      const dateTimeA = `${a.date || ""}T${a.time || "00:00"}`;
+      const dateTimeB = `${b.date || ""}T${b.time || "00:00"}`;
+
+      return appointmentSortOrder === "Oldest"
+        ? dateTimeA.localeCompare(dateTimeB)
+        : dateTimeB.localeCompare(dateTimeA);
+    });
 
   // APPOINTMENT STATUS UPDATE
   const updateStatus = async (id, newStatus) => {
@@ -265,63 +290,64 @@ const filteredAppointments = appointments
         : previous
     );
   };
-// EXPORT APPOINTMENTS TO CSV
-const exportAppointments = () => {
-  if (filteredAppointments.length === 0) {
-    alert("No appointments available to export.");
-    return;
-  }
 
-  const headers = [
-    "Customer Name",
-    "Email",
-    "Phone",
-    "Service",
-    "Category",
-    "Appointment Date",
-    "Appointment Time",
-    "Status",
-    "Amount",
-    "Message",
-  ];
+  // EXPORT APPOINTMENTS TO CSV
+  const exportAppointments = () => {
+    if (filteredAppointments.length === 0) {
+      alert("No appointments available to export.");
+      return;
+    }
 
-  const rows = filteredAppointments.map((appointment) => [
-    appointment.name,
-    appointment.email,
-    appointment.phone,
-    appointment.service,
-    appointment.category,
-    appointment.date,
-    appointment.time,
-    appointment.status,
-    appointment.price,
-    appointment.message,
-  ]);
+    const headers = [
+      "Customer Name",
+      "Email",
+      "Phone",
+      "Service",
+      "Category",
+      "Appointment Date",
+      "Appointment Time",
+      "Status",
+      "Amount",
+      "Message",
+    ];
 
-  const csvContent = [
-    headers,
-    ...rows,
-  ]
-    .map((row) =>
-      row
-        .map((value) => `"${String(value ?? "").replace(/"/g, '""')}"`)
-        .join(",")
-    )
-    .join("\n");
+    const rows = filteredAppointments.map((appointment) => [
+      appointment.name,
+      appointment.email,
+      appointment.phone,
+      appointment.service,
+      appointment.category,
+      appointment.date,
+      appointment.time,
+      appointment.status,
+      appointment.price,
+      appointment.message,
+    ]);
 
-  const blob = new Blob(["\uFEFF" + csvContent], {
-    type: "text/csv;charset=utf-8;",
-  });
+    const csvContent = [headers, ...rows]
+      .map((row) =>
+        row
+          .map((value) => `"${String(value ?? "").replace(/"/g, '""')}"`)
+          .join(",")
+      )
+      .join("\n");
 
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
+    const blob = new Blob(["\uFEFF" + csvContent], {
+      type: "text/csv;charset=utf-8;",
+    });
 
-  link.href = url;
-  link.download = "lumiere-appointments.csv";
-  link.click();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
 
-  URL.revokeObjectURL(url);
-};
+    link.href = url;
+    link.download = "lumiere-appointments.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+  };
+
   // DASHBOARD STATISTICS
   const totalAppointments = appointments.length;
 
@@ -341,7 +367,8 @@ const exportAppointments = () => {
   const totalRevenue = appointments
     .filter((appointment) => appointment.status !== "Cancelled")
     .reduce(
-      (total, appointment) => total + Number(appointment.price || 0),
+      (total, appointment) =>
+        total + Number(appointment.price || 0),
       0
     );
 
@@ -520,7 +547,7 @@ const exportAppointments = () => {
 
     setChangingPassword(true);
 
-    // Verify the current password by signing in again.
+    // Verify the current password.
     const { error: loginError } = await supabase.auth.signInWithPassword({
       email: adminEmail,
       password: currentPassword,
@@ -578,7 +605,8 @@ const exportAppointments = () => {
       year: "numeric",
     });
   };
-    // MONTHLY APPOINTMENT ACTIVITY - LAST 6 MONTHS
+
+  // MONTHLY APPOINTMENT ACTIVITY - LAST 6 MONTHS
   const monthlyBookings = Array.from({ length: 6 }, (_, index) => {
     const date = new Date();
     date.setDate(1);
@@ -588,7 +616,9 @@ const exportAppointments = () => {
     const month = date.getMonth();
 
     const count = appointments.filter((appointment) => {
-      const appointmentDate = new Date(`${appointment.date}T00:00:00`);
+      const appointmentDate = new Date(
+        `${appointment.date}T00:00:00`
+      );
 
       return (
         appointmentDate.getFullYear() === year &&
@@ -609,7 +639,6 @@ const exportAppointments = () => {
 
   return (
     <div className="admin-layout">
-
       {/* SIDEBAR */}
       <aside className="admin-sidebar">
         <div className="admin-logo">
@@ -651,7 +680,6 @@ const exportAppointments = () => {
 
       {/* MAIN CONTENT */}
       <main className="admin-main">
-
         {/* HEADER */}
         <header className="admin-header">
           <div>
@@ -665,11 +693,9 @@ const exportAppointments = () => {
         </header>
 
         <div className="admin-content">
-
           {/* DASHBOARD */}
           {activeTab === "Dashboard" && (
             <section className="dashboard-section">
-
               <div className="dashboard-welcome">
                 <h2>Welcome to LUMIÈRE</h2>
                 <p>Here's an overview of your salon's activities.</p>
@@ -680,17 +706,13 @@ const exportAppointments = () => {
               ) : appointmentError ? (
                 <div className="admin-error">
                   Unable to load dashboard data: {appointmentError}
-                  <button
-                    className="confirm-btn"
-                    onClick={fetchAppointments}
-                  >
+                  <button className="confirm-btn" onClick={fetchAppointments}>
                     Try Again
                   </button>
                 </div>
               ) : (
                 <>
                   <div className="stats-grid">
-
                     <div className="stat-card">
                       <span>Total Appointments</span>
                       <h2>{totalAppointments}</h2>
@@ -718,9 +740,7 @@ const exportAppointments = () => {
 
                     <div className="stat-card">
                       <span>Available Services</span>
-                      <h2>
-                        {loadingServices ? "..." : services.length}
-                      </h2>
+                      <h2>{loadingServices ? "..." : services.length}</h2>
                     </div>
 
                     <div className="stat-card">
@@ -737,13 +757,10 @@ const exportAppointments = () => {
                       <span>Cancelled Appointments</span>
                       <h2>{cancelledAppointments}</h2>
                     </div>
-
-                                    </div>
+                  </div>
 
                   {/* BUSINESS INSIGHTS */}
                   <div className="business-insights">
-
-                    {/* MOST BOOKED SERVICE */}
                     <div className="insight-card">
                       <div className="section-heading">
                         <h2>Most Booked Service</h2>
@@ -753,9 +770,7 @@ const exportAppointments = () => {
                       {mostBookedService ? (
                         <div className="popular-service">
                           <h3>{mostBookedService[0]}</h3>
-                          <p>
-                            {mostBookedService[1]} appointment(s)
-                          </p>
+                          <p>{mostBookedService[1]} appointment(s)</p>
                         </div>
                       ) : (
                         <p className="admin-empty">
@@ -764,7 +779,6 @@ const exportAppointments = () => {
                       )}
                     </div>
 
-                    {/* APPOINTMENT BREAKDOWN */}
                     <div className="insight-card">
                       <div className="section-heading">
                         <h2>Appointment Breakdown</h2>
@@ -789,7 +803,6 @@ const exportAppointments = () => {
                       </div>
                     </div>
 
-                    {/* MONTHLY BOOKINGS */}
                     <div className="insight-card monthly-insight">
                       <div className="section-heading">
                         <h2>Monthly Booking Activity</h2>
@@ -817,12 +830,10 @@ const exportAppointments = () => {
                         ))}
                       </div>
                     </div>
-
                   </div>
 
                   {/* UPCOMING APPOINTMENTS */}
                   <div className="admin-table-section upcoming-section">
-
                     <div className="section-heading">
                       <h2>Upcoming Appointments</h2>
                       <p>Your next scheduled customer reservations.</p>
@@ -923,7 +934,6 @@ const exportAppointments = () => {
           {/* APPOINTMENTS */}
           {activeTab === "Appointments" && (
             <section className="admin-table-section">
-
               <div className="section-heading">
                 <h2>Appointment Management</h2>
                 <p>View and manage customer reservations.</p>
@@ -934,28 +944,30 @@ const exportAppointments = () => {
               ) : appointmentError ? (
                 <div className="admin-error">
                   Unable to load appointments: {appointmentError}
-                  <button
-                    className="confirm-btn"
-                    onClick={fetchAppointments}
-                  >
+                  <button className="confirm-btn" onClick={fetchAppointments}>
                     Try Again
                   </button>
                 </div>
               ) : (
                 <>
-                  {/* SEARCH AND FILTERS */}
                   <button
                     className="confirm-btn"
-                    onClick={exportAppointments}>
+                    onClick={exportAppointments}
+                  >
                     Export Appointments
                   </button>
+
                   <div className="appointment-filters">
                     <select
                       value={appointmentSortOrder}
-                      onChange={(e) => setAppointmentSortOrder(e.target.value)}>
+                      onChange={(event) =>
+                        setAppointmentSortOrder(event.target.value)
+                      }
+                    >
                       <option value="Newest">Newest First</option>
                       <option value="Oldest">Oldest First</option>
                     </select>
+
                     <input
                       type="text"
                       placeholder="Search by name, email, phone or service..."
@@ -1005,7 +1017,8 @@ const exportAppointments = () => {
                   </div>
 
                   <p className="appointment-result-count">
-                    Showing {filteredAppointments.length} of {appointments.length} appointments
+                    Showing {filteredAppointments.length} of{" "}
+                    {appointments.length} appointments
                   </p>
 
                   <div className="table-wrapper">
@@ -1033,21 +1046,16 @@ const exportAppointments = () => {
                           filteredAppointments.map((appointment) => (
                             <tr key={appointment.id}>
                               <td>{appointment.name || "Guest"}</td>
-
                               <td>{appointment.service}</td>
-
                               <td>
                                 {formatDate(appointment.date)}
                                 <br />
                                 {appointment.time || "Not specified"}
                               </td>
-
                               <td>
                                 ₹{appointment.price.toLocaleString("en-IN")}
                               </td>
-
                               <td>Not recorded</td>
-
                               <td>
                                 <span
                                   className={`appointment-status ${appointment.status.toLowerCase()}`}
@@ -1055,10 +1063,8 @@ const exportAppointments = () => {
                                   {appointment.status}
                                 </span>
                               </td>
-
                               <td>
                                 <div className="appointment-actions">
-
                                   <button
                                     className="confirm-btn"
                                     onClick={() =>
@@ -1095,7 +1101,6 @@ const exportAppointments = () => {
                                       </button>
                                     </>
                                   )}
-
                                 </div>
                               </td>
                             </tr>
@@ -1112,14 +1117,15 @@ const exportAppointments = () => {
           {/* CUSTOMERS */}
           {activeTab === "Customers" && (
             <section className="admin-table-section">
-
               <div className="section-heading">
                 <h2>Customer Management</h2>
                 <p>Customer information collected from actual bookings.</p>
               </div>
 
               {loadingAppointments ? (
-                <p className="admin-loading">Loading customer information...</p>
+                <p className="admin-loading">
+                  Loading customer information...
+                </p>
               ) : appointmentError ? (
                 <p className="admin-error">{appointmentError}</p>
               ) : (
@@ -1158,20 +1164,20 @@ const exportAppointments = () => {
                           </tr>
                         ) : (
                           filteredCustomers.map((customer) => (
-                            <tr key={customer.email}>
+                            <tr key={customer.normalizedEmail}>
                               <td>{customer.name}</td>
                               <td>{customer.email}</td>
                               <td>{customer.phone}</td>
                               <td>{customer.totalBookings}</td>
                               <td>
-                                 {customer.lastAppointment
-                                   ? formatDate(customer.lastAppointment)
-                                   : "N/A"}
+                                {customer.lastAppointment
+                                  ? formatDate(customer.lastAppointment)
+                                  : "N/A"}
                               </td>
                               <td>
-                                 ₹{customer.totalSpending.toLocaleString("en-IN")}
+                                ₹{customer.totalSpending.toLocaleString("en-IN")}
                               </td>
-                           </tr>
+                            </tr>
                           ))
                         )}
                       </tbody>
@@ -1185,16 +1191,12 @@ const exportAppointments = () => {
           {/* SERVICES */}
           {activeTab === "Services" && (
             <section className="admin-table-section">
-
               <div className="section-heading">
                 <h2>Service Management</h2>
                 <p>Add, edit or remove salon services.</p>
               </div>
 
-              <form
-                className="service-form"
-                onSubmit={handleServiceSubmit}
-              >
+              <form className="service-form" onSubmit={handleServiceSubmit}>
                 <div className="form-group">
                   <label>Service Name</label>
                   <input
@@ -1261,10 +1263,7 @@ const exportAppointments = () => {
               ) : serviceError ? (
                 <div className="admin-error">
                   Unable to load services: {serviceError}
-                  <button
-                    className="confirm-btn"
-                    onClick={fetchServices}
-                  >
+                  <button className="confirm-btn" onClick={fetchServices}>
                     Try Again
                   </button>
                 </div>
@@ -1325,7 +1324,6 @@ const exportAppointments = () => {
           {/* PROFILE */}
           {activeTab === "Profile" && (
             <section className="profile-section">
-
               <div className="profile-card">
                 <div className="profile-avatar">A</div>
 
@@ -1414,7 +1412,6 @@ const exportAppointments = () => {
               </div>
             </section>
           )}
-
         </div>
 
         {/* APPOINTMENT DETAILS POPUP */}
@@ -1434,14 +1431,11 @@ const exportAppointments = () => {
                 ×
               </button>
 
-              <span className="section-label">
-                LUMIÈRE BEAUTY & SPA
-              </span>
+              <span className="section-label">LUMIÈRE BEAUTY & SPA</span>
 
               <h2>Appointment Details</h2>
 
               <div className="appointment-detail-list">
-
                 <div>
                   <span>Appointment ID</span>
                   <strong>{selectedAppointment.id}</strong>
@@ -1464,12 +1458,16 @@ const exportAppointments = () => {
 
                 <div>
                   <span>Service Category</span>
-                  <strong>{selectedAppointment.category || "Not specified"}</strong>
+                  <strong>
+                    {selectedAppointment.category || "Not specified"}
+                  </strong>
                 </div>
 
                 <div>
                   <span>Selected Service</span>
-                  <strong>{selectedAppointment.service || "Not specified"}</strong>
+                  <strong>
+                    {selectedAppointment.service || "Not specified"}
+                  </strong>
                 </div>
 
                 <div>
@@ -1479,7 +1477,9 @@ const exportAppointments = () => {
 
                 <div>
                   <span>Appointment Time</span>
-                  <strong>{selectedAppointment.time || "Not specified"}</strong>
+                  <strong>
+                    {selectedAppointment.time || "Not specified"}
+                  </strong>
                 </div>
 
                 <div>
@@ -1510,14 +1510,14 @@ const exportAppointments = () => {
                   <span>Booking Created</span>
                   <strong>
                     {selectedAppointment.createdAt
-                      ? new Date(selectedAppointment.createdAt).toLocaleString("en-IN")
+                      ? new Date(
+                          selectedAppointment.createdAt
+                        ).toLocaleString("en-IN")
                       : "Not available"}
                   </strong>
                 </div>
-
               </div>
 
-              
               <div className="appointment-actions">
                 {selectedAppointment.status === "Pending" && (
                   <>
@@ -1548,11 +1548,9 @@ const exportAppointments = () => {
                   Close Details
                 </button>
               </div>
-
             </div>
           </div>
         )}
-
       </main>
     </div>
   );

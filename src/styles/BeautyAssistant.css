@@ -1,0 +1,336 @@
+
+.beauty-assistant {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  z-index: 9999;
+  font-family: inherit;
+}
+
+/* Floating assistant button */
+.assistant-toggle {
+  width: 60px;
+  height: 60px;
+  border: none;
+  border-radius: 50%;
+  background: #302b27;
+  color: #f8f6f2;
+  font-size: 28px;
+  cursor: pointer;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+  transition: 0.3s ease;
+}
+
+.assistant-toggle:hover {
+  background: #80684f;
+  transform: translateY(-3px);
+}
+
+/* Chat window */
+.assistant-window {
+  width: 360px;
+  height: 490px;
+  max-height: calc(100vh - 120px);
+  margin-bottom: 16px;
+  background: #f8f6f2;
+  border: 1px solid #e5ddd2;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+}
+
+/* Header */
+.assistant-header {
+  background: #302b27;
+  color: #f8f6f2;
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.assistant-brand {
+  font-family: Georgia, serif;
+  font-size: 20px;
+  letter-spacing: 3px;
+}
+
+.assistant-header p {
+  font-size: 12px;
+  color: #d2c3b1;
+  margin: 6px 0 0;
+}
+
+.assistant-close {
+  background: none;
+  border: none;
+  color: #f8f6f2;
+  font-size: 27px;
+  cursor: pointer;
+}
+
+/* Messages area */
+.assistant-messages {
+  flex: 1;
+  padding: 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.assistant-message {
+  max-width: 85%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.assistant-message.assistant {
+  align-self: flex-start;
+  background: #eae3d9;
+  color: #302b27;
+}
+
+.assistant-message.user {
+  align-self: flex-end;
+  background: #80684f;
+  color: white;
+}
+
+/* Booking link */
+.assistant-booking {
+  padding: 10px 14px;
+  text-align: center;
+  border-top: 1px solid #e5ddd2;
+}
+
+.assistant-booking a {
+  color: #80684f;
+  font-size: 12px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.assistant-booking a:hover {
+  text-decoration: underline;
+}
+
+/* Input area */
+.assistant-input {
+  display: flex;
+  padding: 12px;
+  gap: 8px;
+  border-top: 1px solid #e5ddd2;
+  background: #fff;
+}
+
+.assistant-input input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #e5ddd2;
+  border-radius: 6px;
+  padding: 11px;
+  outline: none;
+  font-size: 12px;
+  background: #fff;
+  color: #302b27;
+}
+
+.assistant-input input:focus {
+  border-color: #80684f;
+}
+
+.assistant-input button {
+  border: none;
+  border-radius: 6px;
+  background: #302b27;
+  color: white;
+  padding: 0 14px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.assistant-input button:hover {
+  background: #80684f;
+}
+
+.assistant-input button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Mobile layout */
+@media (max-width: 480px) {
+  .beauty-assistant {
+    right: 16px;
+    bottom: 16px;
+      .assistant-welcome {
+    max-width: 210px;
+    padding: 10px 12px;
+  }
+
+  .assistant-welcome p {
+    font-size: 12px;
+  }
+
+  .welcome-tag {
+    font-size: 8px;
+  }
+  }
+
+  .assistant-window {
+    width: calc(100vw - 32px);
+    height: min(490px, calc(100dvh - 110px));
+  }
+
+  /* Assistant launcher */
+.assistant-launcher {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+}
+
+/* Welcome bubble */
+.assistant-welcome {
+  background: #302b27;
+  color: #f8f6f2;
+  padding: 13px 17px;
+  border-radius: 10px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.16);
+  animation: assistantFadeIn 0.5s ease;
+  max-width: 245px;
+}
+
+.welcome-tag {
+  color: #c9ae8e;
+  font-size: 9px;
+  letter-spacing: 1.3px;
+  font-weight: 600;
+}
+
+.assistant-welcome p {
+  margin: 7px 0 4px;
+  font-family: Georgia, serif;
+  font-size: 14px;
+}
+
+.assistant-welcome > span:last-child {
+  color: #d6c4ae;
+  font-size: 11px;
+}
+
+/* Floating assistant button */
+.assistant-toggle {
+  width: 62px;
+  height: 62px;
+  flex-shrink: 0;
+  border: 1px solid #c9ae8e;
+  border-radius: 50%;
+  background: #302b27;
+  color: #f8f6f2;
+  font-size: 29px;
+  cursor: pointer;
+  box-shadow: 0 5px 22px rgba(0, 0, 0, 0.22);
+  transition: all 0.3s ease;
+  animation: assistantGlow 2.5s infinite;
+}
+
+.assistant-toggle:hover {
+  background: #80684f;
+  transform: translateY(-4px);
+}
+
+/* Animations */
+@keyframes assistantGlow {
+  0%, 100% {
+    box-shadow: 0 5px 22px rgba(0, 0, 0, 0.2);
+  }
+  50% {
+    box-shadow: 0 5px 24px rgba(165, 139, 108, 0.55);
+  }
+}
+
+@keyframes assistantFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+}
+/* AI typing indicator */
+.typing-message {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 55px;
+  padding: 15px;
+}
+
+.typing-message span {
+  width: 7px;
+  height: 7px;
+  background: #80684f;
+  border-radius: 50%;
+  animation: typingBounce 1.2s infinite ease-in-out;
+}
+
+.typing-message span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.typing-message span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes typingBounce {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+
+  30% {
+    transform: translateY(-5px);
+    opacity: 1;
+  }
+}
+
+.assistant-suggestions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.assistant-suggestions p {
+  color: #80684f;
+  font-size: 12px;
+  margin: 0 0 3px;
+}
+
+.assistant-suggestions button {
+  background: #fff;
+  color: #5b4938;
+  border: 1px solid #e5ddd2;
+  border-radius: 20px;
+  padding: 9px 12px;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.assistant-suggestions button:hover {
+  background: #eae3d9;
+  border-color: #80684f;
+}

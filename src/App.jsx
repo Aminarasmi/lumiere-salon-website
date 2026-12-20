@@ -6,6 +6,7 @@ import { supabase } from "./lib/supabase";
 
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import BeautyAssistant from "./components/BeautyAssistant";
 import Admin from "./pages/Admin";
 import AdminLogin from "./pages/AdminLogin";
 import Home from "./pages/Home";
@@ -128,7 +129,12 @@ function App() {
         />
       </Routes>
 
-      {!isAdminPage && <Footer />}
+            {!isAdminPage && (
+        <>
+          <Footer />
+          <BeautyAssistant />
+        </>
+      )}
     </>
   );
 }
