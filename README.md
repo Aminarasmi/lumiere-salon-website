@@ -167,7 +167,7 @@ The Gemini API key must be configured as a server-side Supabase Edge Function se
 
 ## Project Documentation
 
-For detailed information about the project, technologies, architecture, features and AI integration, see [Project Documentation](PROJECT_DOCUMENTATION.md).
+For detailed information about the project, technologies, architecture, features and AI integration, see [Project Documentation](project_documentation.md).
 
 ## Deployment
 
