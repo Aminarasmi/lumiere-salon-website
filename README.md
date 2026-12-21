@@ -205,4 +205,4 @@ GitHub: https://github.com/Aminarasmi
 
 For detailed information about the project, technologies,
 architecture, features and AI integration, see
-[Project Documentation](PROJECT_DOCUMENTATION.md).
+[Project Documentation](project_documentation.md).
