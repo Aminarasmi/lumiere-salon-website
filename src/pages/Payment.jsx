@@ -1,6 +1,7 @@
 
 import { useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { supabase } from "../lib/supabase";
 import "../styles/Payment.css";
 
 function Payment() {
@@ -10,58 +11,78 @@ function Payment() {
   const booking = location.state || {};
 
   const [paymentMethod, setPaymentMethod] = useState("UPI");
+  const [processing, setProcessing] = useState(false);
+  const [error, setError] = useState("");
 
   const service = booking.service || "Facial Treatment";
   const price = Number(booking.price) || 1500;
 
-  const handlePayment = () => {
-    const bookingReference =
-      `LUM-${Date.now().toString().slice(-8)}`;
-
-    const confirmedBooking = {
-      ...booking,
-      id: Date.now(),
-      bookingReference,
-      service,
-      price,
-      paymentMethod,
-      bookingDate: booking.date || "",
-      bookingTime: booking.time || "",
-      status: "Pending",
-      payment:
-        paymentMethod === "Pay at Salon"
-          ? "Pay at Salon"
-          : "Demo - Not Processed",
-      createdAt: new Date().toISOString()
-    };
-
-    // Save booking in localStorage
-    let existingBookings = [];
-
-    try {
-      existingBookings = JSON.parse(
-        localStorage.getItem("lumiereBookings") || "[]"
-      );
-
-      if (!Array.isArray(existingBookings)) {
-        existingBookings = [];
-      }
-    } catch {
-      existingBookings = [];
+  const handlePayment = async (paymentOutcome) => {
+    if (!booking.appointmentId) {
+      setError("Appointment ID is missing. Please make your booking again.");
+      return;
     }
 
-    existingBookings.push(confirmedBooking);
+    if (processing) return;
 
-    localStorage.setItem(
-      "lumiereBookings",
-      JSON.stringify(existingBookings)
-    );
+    setProcessing(true);
+    setError("");
 
-    // Navigate to success page
-    navigate("/payment-success", {
-      state: confirmedBooking
-    });
+    try {
+      const { data, error: functionError } =
+        await supabase.functions.invoke("process-demo-payment", {
+          body: {
+            appointmentId: booking.appointmentId,
+            paymentMethod,
+            paymentOutcome,
+          },
+        });
+
+      if (functionError) {
+        throw new Error(
+          data?.error || functionError.message || "Payment processing failed."
+        );
+      }
+
+      if (!data?.success) {
+        throw new Error(data?.error || "Unable to process payment.");
+      }
+
+      const confirmedBooking = {
+        ...booking,
+        id: booking.appointmentId,
+        bookingReference: `LUM-${booking.appointmentId
+          .replace(/-/g, "")
+          .slice(-8)
+          .toUpperCase()}`,
+        service,
+        price,
+        paymentMethod,
+        paymentStatus: data.appointment.payment_status,
+        paymentReference: data.appointment.payment_reference,
+        status: data.appointment.status,
+        createdAt: new Date().toISOString(),
+      };
+
+      if (paymentOutcome === "failed") {
+        setError(
+          "Demo payment failed. Your appointment remains pending. You can try again."
+        );
+        return;
+      }
+
+      navigate("/payment-success", {
+        state: confirmedBooking,
+      });
+    } catch (err) {
+      console.error("Payment error:", err);
+      setError(err.message || "Something went wrong. Please try again.");
+    } finally {
+      setProcessing(false);
+    }
   };
+
+  const isPayAtSalon = paymentMethod === "Pay at Salon";
 
   return (
     <div className="payment-page">
@@ -70,9 +91,7 @@ function Payment() {
         <div className="payment-heading">
           <span>COMPLETE YOUR RESERVATION</span>
           <h1>Secure Your Appointment</h1>
-          <p>
-            A little time for yourself begins here.
-          </p>
+          <p>A little time for yourself begins here.</p>
         </div>
 
         <div className="payment-content">
@@ -93,7 +112,10 @@ function Payment() {
                   name="payment"
                   value={method}
                   checked={paymentMethod === method}
-                  onChange={() => setPaymentMethod(method)}
+                  onChange={() => {
+                    setPaymentMethod(method);
+                    setError("");
+                  }}
                 />
 
                 <div>
@@ -133,12 +155,27 @@ function Payment() {
               <h2>₹{price.toLocaleString("en-IN")}</h2>
             </div>
 
-            <button onClick={handlePayment}>
-              Confirm Booking
+            {error && (
+              <p role="alert" className="payment-error">
+                {error}
+              </p>
+            )}
+
+            
+            <button
+              onClick={() =>
+                handlePayment(
+                  isPayAtSalon ? "pay_at_salon" : "success"
+                )
+              }
+              disabled={processing}
+            >
+              {processing ? "Processing..." : "Confirm Booking"}
             </button>
 
             <p className="secure-note">
-              Your experience at LUMIÈRE awaits.
+              This is a demonstration payment system. No actual money will
+              be charged.
             </p>
           </div>
 

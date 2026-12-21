@@ -239,21 +239,30 @@ function Booking() {
     const appointmentTime = convertTime(formData.time);
 
     // Save appointment in Supabase
-    const { error } = await supabase
-      .from("appointments")
-      .insert([
-        {
-          customer_name: formData.name.trim(),
-          email: formData.email.trim(),
-          phone: formData.phone.trim(),
-          service_id: selectedService.id,
-          service_name: selectedService.name,
-          appointment_date: formData.date,
-          appointment_time: appointmentTime,
-          message: formData.message.trim(),
-          status: "Pending",
-        },
-      ]);
+    
+const { data: appointment, error } = await supabase
+  .from("appointments")
+  .insert([
+    {
+      customer_name: formData.name.trim(),
+      email: formData.email.trim(),
+      phone: formData.phone.trim(),
+      service_id: selectedService.id,
+      service_name: selectedService.name,
+      appointment_date: formData.date,
+      appointment_time: appointmentTime,
+      message: formData.message.trim(),
+      status: "Pending",
+    },
+  ])
+  .select("id")
+  .single();
+
+if (error) {
+  console.error("Booking error:", error);
+  alert(error.message);
+  return;
+}
 
     if (error) {
       console.error("Error saving appointment:", error);
@@ -286,12 +295,16 @@ function Booking() {
     }
 
     // Continue to the existing payment page
-    navigate("/payment", {
-      state: {
-        ...formData,
-        price: Number(selectedService.price),
-      },
-    });
+    
+      navigate("/payment", {
+        state: {
+          ...formData,
+          appointmentId: appointment.id,
+          service: selectedService.name,
+          price: Number(selectedService.price),
+        },
+      });
+
   };
 
   return (

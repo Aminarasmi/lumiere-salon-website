@@ -148,3 +148,28 @@
     grid-template-columns: 1fr;
   }
 }
+
+.payment-error {
+  color: #b42318;
+  background: #fff0ee;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  margin: 12px 0;
+}
+
+.payment-summary button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.payment-summary .payment-failure-button {
+  margin-top: 12px;
+  background: transparent;
+  color: #80684f;
+  border: 1px solid #80684f;
+}
+
+.payment-summary .payment-failure-button:hover {
+  background: #f2eee8;
+}

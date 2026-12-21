@@ -19,6 +19,7 @@ function Admin() {
   const [services, setServices] = useState([]);
   const [loadingServices, setLoadingServices] = useState(true);
   const [serviceError, setServiceError] = useState("");
+
   // ENQUIRIES
   const [enquiries, setEnquiries] = useState([]);
   const [loadingEnquiries, setLoadingEnquiries] = useState(true);
@@ -73,6 +74,9 @@ function Admin() {
         appointment_time,
         message,
         status,
+        payment_method,
+        payment_status,
+        payment_reference,
         created_at,
         services(price, category)
       `)
@@ -102,6 +106,12 @@ function Admin() {
         message: item.message || "",
         status: item.status || "Pending",
         price: Number(service?.price || 0),
+
+        // PAYMENT DETAILS
+        paymentMethod: item.payment_method || "Not specified",
+        paymentStatus: item.payment_status || "Not recorded",
+        paymentReference: item.payment_reference || "Not available",
+
         createdAt: item.created_at,
       };
     });
@@ -130,6 +140,7 @@ function Admin() {
 
     setLoadingServices(false);
   };
+
   // FETCH CUSTOMER ENQUIRIES
   const fetchEnquiries = async () => {
     setLoadingEnquiries(true);
@@ -150,11 +161,12 @@ function Admin() {
     setEnquiries(data || []);
     setLoadingEnquiries(false);
   };
+
   // INITIAL DATA LOAD
   useEffect(() => {
-  fetchAppointments();
-  fetchServices();
-  fetchEnquiries();
+    fetchAppointments();
+    fetchServices();
+    fetchEnquiries();
 
     const getAdminDetails = async () => {
       const { data, error } = await supabase.auth.getUser();
@@ -243,7 +255,6 @@ function Admin() {
   };
 
   // APPOINTMENT SEARCH, FILTER AND SORT
-  
   const filteredAppointments = appointments
     .filter((appointment) => {
       const search = searchTerm.toLowerCase().trim();
@@ -271,7 +282,6 @@ function Admin() {
       return matchesSearch && matchesStatus && matchesDate;
     })
     .sort((a, b) => {
-      // Sort by the actual booking creation timestamp.
       const createdA = a.createdAt
         ? new Date(a.createdAt).getTime()
         : 0;
@@ -280,14 +290,12 @@ function Admin() {
         ? new Date(b.createdAt).getTime()
         : 0;
 
-      // Newest booking first or oldest booking first.
       if (createdA !== createdB) {
         return appointmentSortOrder === "Oldest"
           ? createdA - createdB
           : createdB - createdA;
       }
 
-      // If booking timestamps are identical, use appointment date and time.
       const dateTimeA = `${a.date || ""}T${a.time || "00:00"}`;
       const dateTimeB = `${b.date || ""}T${b.time || "00:00"}`;
 
@@ -295,7 +303,8 @@ function Admin() {
         ? dateTimeA.localeCompare(dateTimeB)
         : dateTimeB.localeCompare(dateTimeA);
     });
-      // FILTER CUSTOMER ENQUIRIES
+
+  // FILTER CUSTOMER ENQUIRIES
   const filteredEnquiries = enquiries.filter((enquiry) => {
     const search = searchTerm.toLowerCase().trim();
 
@@ -340,27 +349,29 @@ function Admin() {
         : previous
     );
   };
-// UPDATE ENQUIRY STATUS
-const updateEnquiryStatus = async (id, newStatus) => {
-  const { error } = await supabase
-    .from("contact_messages")
-    .update({ status: newStatus })
-    .eq("id", id);
 
-  if (error) {
-    console.error("Enquiry status update error:", error.message);
-    alert("Unable to update enquiry status. Please try again.");
-    return;
-  }
+  // UPDATE ENQUIRY STATUS
+  const updateEnquiryStatus = async (id, newStatus) => {
+    const { error } = await supabase
+      .from("contact_messages")
+      .update({ status: newStatus })
+      .eq("id", id);
 
-  await fetchEnquiries();
+    if (error) {
+      console.error("Enquiry status update error:", error.message);
+      alert("Unable to update enquiry status. Please try again.");
+      return;
+    }
 
-  setSelectedEnquiry((previous) =>
-    previous && previous.id === id
-      ? { ...previous, status: newStatus }
-      : previous
-  );
-};
+    await fetchEnquiries();
+
+    setSelectedEnquiry((previous) =>
+      previous && previous.id === id
+        ? { ...previous, status: newStatus }
+        : previous
+    );
+  };
+
   // EXPORT APPOINTMENTS TO CSV
   const exportAppointments = () => {
     if (filteredAppointments.length === 0) {
@@ -378,6 +389,9 @@ const updateEnquiryStatus = async (id, newStatus) => {
       "Appointment Time",
       "Status",
       "Amount",
+      "Payment Method",
+      "Payment Status",
+      "Payment Reference",
       "Message",
     ];
 
@@ -391,6 +405,9 @@ const updateEnquiryStatus = async (id, newStatus) => {
       appointment.time,
       appointment.status,
       appointment.price,
+      appointment.paymentMethod,
+      appointment.paymentStatus,
+      appointment.paymentReference,
       appointment.message,
     ]);
 
@@ -617,7 +634,6 @@ const updateEnquiryStatus = async (id, newStatus) => {
 
     setChangingPassword(true);
 
-    // Verify the current password.
     const { error: loginError } = await supabase.auth.signInWithPassword({
       email: adminEmail,
       password: currentPassword,
@@ -723,33 +739,41 @@ const updateEnquiryStatus = async (id, newStatus) => {
           </button>
         </div>
 
-        
-<nav className="admin-nav">
-  {["Dashboard", "Appointments", "Customers", "Enquiries", "Services", "Profile"].map(
-    (tab) => (
-      <button
-        key={tab}
-        className={activeTab === tab ? "active" : ""}
-        onClick={() => {
-          setActiveTab(tab);
-          setSearchTerm("");
-          setAppointmentStatusFilter("All");
-          setAppointmentDateFilter("");
-        }}
-      >
-        <span>{tab}</span>
+        <nav className="admin-nav">
+          {[
+            "Dashboard",
+            "Appointments",
+            "Customers",
+            "Enquiries",
+            "Services",
+            "Profile",
+          ].map((tab) => (
+            <button
+              key={tab}
+              className={activeTab === tab ? "active" : ""}
+              onClick={() => {
+                setActiveTab(tab);
+                setSearchTerm("");
+                setAppointmentStatusFilter("All");
+                setAppointmentDateFilter("");
+              }}
+            >
+              <span>{tab}</span>
 
-        {tab === "Enquiries" &&
-          enquiries.filter((enquiry) => enquiry.status === "New").length > 0 && (
-            <span className="enquiry-notification">
-              {enquiries.filter((enquiry) => enquiry.status === "New").length}
-            </span>
-          )}
-      </button>
-    )
-  )}
-</nav>
-
+              {tab === "Enquiries" &&
+                enquiries.filter((enquiry) => enquiry.status === "New").length >
+                  0 && (
+                  <span className="enquiry-notification">
+                    {
+                      enquiries.filter(
+                        (enquiry) => enquiry.status === "New"
+                      ).length
+                    }
+                  </span>
+                )}
+            </button>
+          ))}
+        </nav>
 
         <div className="admin-sidebar-footer">
           <span>LUMIÈRE BEAUTY & SPA</span>
@@ -1134,7 +1158,18 @@ const updateEnquiryStatus = async (id, newStatus) => {
                               <td>
                                 ₹{appointment.price.toLocaleString("en-IN")}
                               </td>
-                              <td>Not recorded</td>
+
+                              {/* PAYMENT METHOD AND STATUS */}
+                              <td>
+                                <div>
+                                  <strong>{appointment.paymentMethod}</strong>
+                                  <br />
+                                  <span className="payment-status-label">
+                                    {appointment.paymentStatus}
+                                  </span>
+                                </div>
+                              </td>
+
                               <td>
                                 <span
                                   className={`appointment-status ${appointment.status.toLowerCase()}`}
@@ -1142,6 +1177,7 @@ const updateEnquiryStatus = async (id, newStatus) => {
                                   {appointment.status}
                                 </span>
                               </td>
+
                               <td>
                                 <div className="appointment-actions">
                                   <button
@@ -1266,128 +1302,130 @@ const updateEnquiryStatus = async (id, newStatus) => {
               )}
             </section>
           )}
-{/* ENQUIRIES SECTION */}
 
-{/* ENQUIRIES SECTION */}
-{activeTab === "Enquiries" && (
-  <section className="admin-table-section enquiries-section">
-    <div className="section-heading enquiries-heading">
-      <div>
-        <span className="section-label">CUSTOMER MESSAGES</span>
-        <h2>Customer Enquiries</h2>
-        <p>
-          Manage questions and messages received through LUMIÈRE.
-        </p>
-      </div>
+          {/* ENQUIRIES */}
+          {activeTab === "Enquiries" && (
+            <section className="admin-table-section enquiries-section">
+              <div className="section-heading enquiries-heading">
+                <div>
+                  <span className="section-label">CUSTOMER MESSAGES</span>
+                  <h2>Customer Enquiries</h2>
+                  <p>
+                    Manage questions and messages received through LUMIÈRE.
+                  </p>
+                </div>
 
-      <button
-        className="enquiry-refresh-btn"
-        onClick={fetchEnquiries}
-      >
-        ↻ Refresh
-      </button>
-    </div>
+                <button
+                  className="enquiry-refresh-btn"
+                  onClick={fetchEnquiries}
+                >
+                  ↻ Refresh
+                </button>
+              </div>
 
-    {loadingEnquiries ? (
-      <div className="admin-loading">Loading enquiries...</div>
-    ) : enquiryError ? (
-      <div className="admin-error">
-        <p>{enquiryError}</p>
-        <button onClick={fetchEnquiries}>Try Again</button>
-      </div>
-    ) : (
-      <>
-        <div className="appointment-filters">
-          <input
-            type="text"
-            placeholder="Search by name, email or subject..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-
-          <select
-            value={enquiryStatusFilter}
-            onChange={(e) => setEnquiryStatusFilter(e.target.value)}
-          >
-            <option value="All">All Enquiries</option>
-            <option value="New">New</option>
-            <option value="Read">Read</option>
-            <option value="Responded">Responded</option>
-          </select>
-        </div>
-
-        <p className="appointment-result-count">
-          Showing {filteredEnquiries.length} enquiries
-        </p>
-
-        <div className="table-wrapper">
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Customer</th>
-                <th>Subject</th>
-                <th>Submitted</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {filteredEnquiries.length === 0 ? (
-                <tr>
-                  <td colSpan="5" className="empty-appointments">
-                    No enquiries found.
-                  </td>
-                </tr>
+              {loadingEnquiries ? (
+                <div className="admin-loading">Loading enquiries...</div>
+              ) : enquiryError ? (
+                <div className="admin-error">
+                  <p>{enquiryError}</p>
+                  <button onClick={fetchEnquiries}>Try Again</button>
+                </div>
               ) : (
-                filteredEnquiries.map((enquiry) => (
-                  <tr key={enquiry.id}>
-                    <td>
-                      <strong>{enquiry.name}</strong>
-                      <br />
-                      <span className="enquiry-email">
-                        {enquiry.email}
-                      </span>
-                    </td>
+                <>
+                  <div className="appointment-filters">
+                    <input
+                      type="text"
+                      placeholder="Search by name, email or subject..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                    />
 
-                    <td>{enquiry.subject}</td>
+                    <select
+                      value={enquiryStatusFilter}
+                      onChange={(e) => setEnquiryStatusFilter(e.target.value)}
+                    >
+                      <option value="All">All Enquiries</option>
+                      <option value="New">New</option>
+                      <option value="Read">Read</option>
+                      <option value="Responded">Responded</option>
+                    </select>
+                  </div>
 
-                    <td>
-                      {new Date(enquiry.created_at).toLocaleDateString("en-IN")}
-                    </td>
+                  <p className="appointment-result-count">
+                    Showing {filteredEnquiries.length} enquiries
+                  </p>
 
-                    <td>
-                      <span
-                        className={`enquiry-status ${enquiry.status.toLowerCase()}`}
-                      >
-                        {enquiry.status}
-                      </span>
-                    </td>
+                  <div className="table-wrapper">
+                    <table className="admin-table">
+                      <thead>
+                        <tr>
+                          <th>Customer</th>
+                          <th>Subject</th>
+                          <th>Submitted</th>
+                          <th>Status</th>
+                          <th>Action</th>
+                        </tr>
+                      </thead>
 
-                    <td>
-                      <button
-                        className="enquiry-view-btn"
-                        onClick={() => {
-                          setSelectedEnquiry(enquiry);
+                      <tbody>
+                        {filteredEnquiries.length === 0 ? (
+                          <tr>
+                            <td colSpan="5" className="empty-appointments">
+                              No enquiries found.
+                            </td>
+                          </tr>
+                        ) : (
+                          filteredEnquiries.map((enquiry) => (
+                            <tr key={enquiry.id}>
+                              <td>
+                                <strong>{enquiry.name}</strong>
+                                <br />
+                                <span className="enquiry-email">
+                                  {enquiry.email}
+                                </span>
+                              </td>
 
-                          if (enquiry.status === "New") {
-                            updateEnquiryStatus(enquiry.id, "Read");
-                          }
-                        }}
-                      >
-                        View Details
-                      </button>
-                    </td>
-                  </tr>
-                ))
+                              <td>{enquiry.subject}</td>
+
+                              <td>
+                                {new Date(
+                                  enquiry.created_at
+                                ).toLocaleDateString("en-IN")}
+                              </td>
+
+                              <td>
+                                <span
+                                  className={`enquiry-status ${enquiry.status.toLowerCase()}`}
+                                >
+                                  {enquiry.status}
+                                </span>
+                              </td>
+
+                              <td>
+                                <button
+                                  className="enquiry-view-btn"
+                                  onClick={() => {
+                                    setSelectedEnquiry(enquiry);
+
+                                    if (enquiry.status === "New") {
+                                      updateEnquiryStatus(enquiry.id, "Read");
+                                    }
+                                  }}
+                                >
+                                  View Details
+                                </button>
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
-            </tbody>
-          </table>
-        </div>
-      </>
-    )}
-  </section>
-)}
+            </section>
+          )}
+
           {/* SERVICES */}
           {activeTab === "Services" && (
             <section className="admin-table-section">
@@ -1648,12 +1686,16 @@ const updateEnquiryStatus = async (id, newStatus) => {
 
                 <div>
                   <span>Email Address</span>
-                  <strong>{selectedAppointment.email || "Not provided"}</strong>
+                  <strong>
+                    {selectedAppointment.email || "Not provided"}
+                  </strong>
                 </div>
 
                 <div>
                   <span>Phone Number</span>
-                  <strong>{selectedAppointment.phone || "Not provided"}</strong>
+                  <strong>
+                    {selectedAppointment.phone || "Not provided"}
+                  </strong>
                 </div>
 
                 <div>
@@ -1682,9 +1724,20 @@ const updateEnquiryStatus = async (id, newStatus) => {
                   </strong>
                 </div>
 
+                {/* PAYMENT DETAILS */}
+                <div>
+                  <span>Payment Method</span>
+                  <strong>{selectedAppointment.paymentMethod}</strong>
+                </div>
+
                 <div>
                   <span>Payment Status</span>
-                  <strong>Not recorded</strong>
+                  <strong>{selectedAppointment.paymentStatus}</strong>
+                </div>
+
+                <div>
+                  <span>Payment Reference</span>
+                  <strong>{selectedAppointment.paymentReference}</strong>
                 </div>
 
                 <div>
@@ -1750,7 +1803,7 @@ const updateEnquiryStatus = async (id, newStatus) => {
               </div>
             </div>
           </div>
-                )}
+        )}
 
         {/* ENQUIRY DETAILS POPUP */}
         {selectedEnquiry && (
@@ -1807,7 +1860,9 @@ const updateEnquiryStatus = async (id, newStatus) => {
                 <div>
                   <span>Submitted On</span>
                   <strong>
-                    {new Date(selectedEnquiry.created_at).toLocaleString("en-IN")}
+                    {new Date(
+                      selectedEnquiry.created_at
+                    ).toLocaleString("en-IN")}
                   </strong>
                 </div>
 

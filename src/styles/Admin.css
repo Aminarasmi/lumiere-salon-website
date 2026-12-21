@@ -1147,3 +1147,10 @@
   background: #fff;
   color: #80684f;
 }
+.payment-status-label {
+  display: inline-block;
+  margin-top: 5px;
+  font-size: 12px;
+  color: #80684f;
+  font-weight: 500;
+}

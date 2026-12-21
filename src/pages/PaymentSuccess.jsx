@@ -8,7 +8,30 @@ function PaymentSuccess() {
 
   const bookingReference =
     booking.bookingReference ||
-    `LUM-${Date.now().toString().slice(-8)}`;
+    (booking.appointmentId
+      ? `LUM-${booking.appointmentId.replace(/-/g, "").slice(-8).toUpperCase()}`
+      : "Not available");
+
+  const isPayAtSalon = booking.paymentMethod === "Pay at Salon";
+  const isDemoSuccessful = booking.paymentStatus === "Demo Successful";
+
+  const paymentStatus = isPayAtSalon
+    ? "Payment Pending"
+    : isDemoSuccessful
+    ? "Demo Payment Successful"
+    : "Payment Status Unavailable";
+
+  const confirmationTitle = isPayAtSalon
+    ? "Your Appointment is Confirmed."
+    : isDemoSuccessful
+    ? "Your Payment is Successful!"
+    : "Booking Received.";
+
+  const confirmationMessage = isPayAtSalon
+    ? "Your appointment is reserved. You can complete the payment when you visit our salon."
+    : isDemoSuccessful
+    ? "Your demonstration payment was successful. We look forward to welcoming you."
+    : "Your booking details have been received.";
 
   return (
     <main className="payment-success-page">
@@ -22,12 +45,9 @@ function PaymentSuccess() {
 
         <h1>Thank You!</h1>
 
-        <h2>Your Appointment is Confirmed.</h2>
+        <h2>{confirmationTitle}</h2>
 
-        <p>
-          We look forward to welcoming you.
-          Your moment of relaxation awaits.
-        </p>
+        <p>{confirmationMessage}</p>
 
         <div className="success-booking-details">
 
@@ -62,6 +82,18 @@ function PaymentSuccess() {
           </div>
 
           <div>
+            <span>Payment Status</span>
+            <strong>{paymentStatus}</strong>
+          </div>
+
+          {booking.paymentReference && (
+            <div>
+              <span>Payment Reference</span>
+              <strong>{booking.paymentReference}</strong>
+            </div>
+          )}
+
+          <div>
             <span>Total Amount</span>
             <strong>
               ₹{Number(booking.price || 1500).toLocaleString("en-IN")}
@@ -71,8 +103,8 @@ function PaymentSuccess() {
         </div>
 
         <p className="success-note">
-          This is a demonstration confirmation.
-          No actual payment has been processed.
+          This is a demonstration payment system.
+          No actual money has been charged.
         </p>
 
         <Link to="/" className="success-home-button">
@@ -80,7 +112,7 @@ function PaymentSuccess() {
         </Link>
 
         <Link to="/booking" className="success-home-button">
-             BOOK ANOTHER APPOINTMENT
+          BOOK ANOTHER APPOINTMENT
         </Link>
 
       </div>
