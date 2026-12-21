@@ -244,10 +244,13 @@ useEffect(() => {
 
     // Save appointment in Supabase
     
-const { data: appointment, error } = await supabase
+const appointmentId = crypto.randomUUID();
+
+const { error } = await supabase
   .from("appointments")
   .insert([
     {
+      id: appointmentId,
       customer_name: formData.name.trim(),
       email: formData.email.trim(),
       phone: formData.phone.trim(),
@@ -258,13 +261,19 @@ const { data: appointment, error } = await supabase
       message: formData.message.trim(),
       status: "Pending",
     },
-  ])
-  .select("id")
-  .single();
+  ]);
 
 if (error) {
   console.error("Booking error:", error);
-  alert(error.message);
+
+  if (error.code === "23505" || error.code === "23P01") {
+    setErrorMessage(
+      "Sorry, this appointment time is no longer available. Please choose another time."
+    );
+  } else {
+    setErrorMessage(error.message);
+  }
+
   return;
 }
 
@@ -303,7 +312,7 @@ if (error) {
       navigate("/payment", {
         state: {
           ...formData,
-          appointmentId: appointment.id,
+          appointmentId: appointmentId,
           service: selectedService.name,
           price: Number(selectedService.price),
         },
