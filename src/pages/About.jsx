@@ -55,7 +55,7 @@ function About() {
 
         <div className="about-story-image">
           <img
-            src="https://images.unsplash.com/photo-1600948836101-f9ffda59d250?w=1000&q=85"
+            src="/images/salon-interior.jpg"
             alt="Elegant beauty salon interior"
           />
 

@@ -10,7 +10,7 @@ const defaultCategories = [
     description:
       "Discover personalised hair treatments designed to nourish, restore and enhance your natural beauty.",
     image:
-      "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=900",
+      "/images/hair-rituals.jpg",
   },
   {
     number: "02",
@@ -18,7 +18,7 @@ const defaultCategories = [
     description:
       "Give your skin the care it deserves with relaxing facials and rejuvenating skincare rituals.",
     image:
-      "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=900",
+      "/images/skin-facial.jpg",
   },
   {
     number: "03",
@@ -26,7 +26,7 @@ const defaultCategories = [
     description:
       "Unwind from everyday stress with soothing body treatments created for complete relaxation.",
     image:
-      "https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=900",
+      "/images/body-spa.jpg",
   },
   {
     number: "04",
@@ -34,7 +34,7 @@ const defaultCategories = [
     description:
       "Enjoy elegant nail care and grooming treatments that leave you feeling polished and confident.",
     image:
-      "https://images.unsplash.com/photo-1604654894610-df63bc536371?w=900",
+      "/images/pedicure.jpg",
   },
   {
     number: "05",
@@ -42,7 +42,7 @@ const defaultCategories = [
     description:
       "Celebrate your special moments with personalised makeup and bridal beauty services.",
     image:
-      "https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=900",
+      "/images//Bridal.jpg",
   },
 ];
 
@@ -127,7 +127,12 @@ function Services() {
               <article className="service-card" key={category.number}>
 
                 <div className="service-image">
-                  <img src={category.image} alt={category.name} />
+                  <img
+                    src={category.image}
+                    alt={`${category.name} services at LUMIÈRE`}
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <span className="service-number">
                     {category.number}
                   </span>

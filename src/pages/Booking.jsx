@@ -100,45 +100,49 @@ function Booking() {
   }, []);
 
   // Fetch booked appointments whenever the selected date changes
-  useEffect(() => {
-    let isActive = true;
+  
+useEffect(() => {
+  let isActive = true;
 
-    const fetchBookedAppointments = async () => {
-      if (!formData.date) {
-        setBookedAppointments([]);
-        setLoadingSlots(false);
-        return;
-      }
-
-      setLoadingSlots(true);
-
-      const { data, error } = await supabase
-        .from("appointments")
-        .select("appointment_time, duration_minutes")
-        .eq("appointment_date", formData.date)
-        .neq("status", "Cancelled");
-
-      if (!isActive) return;
-
-      if (error) {
-        console.error("Availability loading error:", error.message);
-        setBookedAppointments([]);
-        setErrorMessage(
-          "Unable to check appointment availability. Please try again."
-        );
-      } else {
-        setBookedAppointments(data || []);
-      }
-
+  const fetchBookedAppointments = async () => {
+    if (!formData.date) {
+      setBookedAppointments([]);
       setLoadingSlots(false);
-    };
+      return;
+    }
 
-    fetchBookedAppointments();
+    setLoadingSlots(true);
 
-    return () => {
-      isActive = false;
-    };
-  }, [formData.date]);
+    const { data, error } = await supabase.rpc(
+      "get_booked_slots",
+      {
+        p_date: formData.date,
+      }
+    );
+
+    if (!isActive) return;
+
+    if (error) {
+      console.error("Availability loading error:", error.message);
+      setBookedAppointments([]);
+      setErrorMessage(
+        "Unable to check appointment availability. Please try again."
+      );
+    } else {
+      setBookedAppointments(data || []);
+      setErrorMessage("");
+    }
+
+    setLoadingSlots(false);
+  };
+
+  fetchBookedAppointments();
+
+  return () => {
+    isActive = false;
+  };
+}, [formData.date]);
+
 
   // Group services by category
   const serviceOptions = {};

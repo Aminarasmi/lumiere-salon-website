@@ -12,6 +12,7 @@ function Navbar() {
     { name: "About", path: "/about" },
     { name: "Services", path: "/services" },
     { name: "Gallery", path: "/gallery" },
+    { name: "Booking", path: "/booking" },
     { name: "Contact", path: "/contact" },
   ];
 
@@ -25,20 +26,25 @@ function Navbar() {
 
         <button
           className="menu-toggle"
+          type="button"
           onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Toggle navigation"
+          aria-label={menuOpen ? "Close navigation" : "Open navigation"}
           aria-expanded={menuOpen}
+          aria-controls="primary-navigation"
         >
           {menuOpen ? "✕" : "☰"}
         </button>
 
-        <nav className={`nav-links ${menuOpen ? "active" : ""}`}>
+        <nav
+          id="primary-navigation"
+          className={`nav-links ${menuOpen ? "active" : ""}`}
+        >
           {links.map((link) => (
             <NavLink
               key={link.path}
               to={link.path}
-              onClick={closeMenu}
               end={link.path === "/"}
+              onClick={closeMenu}
               className={({ isActive }) =>
                 isActive ? "nav-link active-link" : "nav-link"
               }
@@ -48,7 +54,12 @@ function Navbar() {
           ))}
         </nav>
 
-        <Link to="/booking" className="nav-booking">
+        {/* Original booking button — no duplicate mobile button */}
+        <Link
+          to="/booking"
+          className="nav-booking"
+          onClick={closeMenu}
+        >
           BOOK AN APPOINTMENT <span>↗</span>
         </Link>
       </div>

@@ -131,3 +131,36 @@
     padding: 40px 25px;
   }
 }
+.forgot-password-wrapper {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -8px;
+  margin-bottom: 12px;
+}
+
+.forgot-password-link {
+  background: none;
+  border: none;
+  color: #8b7355;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+
+.forgot-password-link:hover {
+  color: #6f5942;
+  text-decoration: underline;
+}
+
+.forgot-password-link:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.login-success {
+  color: #54745b;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 8px 0;
+}

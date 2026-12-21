@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 import { supabase } from "./lib/supabase";
-
+import ResetPassword from "./pages/ResetPassword";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import BeautyAssistant from "./components/BeautyAssistant";
@@ -111,7 +111,7 @@ function App() {
             )
           }
         />
-
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/about" element={<About />} />
         <Route path="/services" element={<Services />} />
         <Route path="/gallery" element={<Gallery />} />
@@ -120,7 +120,7 @@ function App() {
         <Route path="/payment-success" element={<PaymentSuccess />} />
 
         <Route path="/contact" element={<Contact />} />
-
+        
         <Route
           path="*"
           element={<Placeholder title="Page Not Found" />}

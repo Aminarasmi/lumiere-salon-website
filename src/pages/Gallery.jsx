@@ -19,31 +19,31 @@ const galleryImages = [
     id: 3,
     title: "Hair, Beautifully Done",
     category: "Hair",
-    image: "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=1000&q=85",
+    image: "/images/hair-rituals.jpg",
   },
   {
     id: 4,
     title: "Beauty in Every Detail",
     category: "Makeup",
-    image: "https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=1000&q=85",
+    image: "/images/Bridal.jpg",
   },
   {
     id: 5,
     title: "The Spa Experience",
     category: "Spa",
-    image: "https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?w=1000&q=85",
+    image: "/images/body-spa.jpg",
   },
   {
     id: 6,
     title: "Nail Perfection",
     category: "Nails",
-    image: "https://images.unsplash.com/photo-1604654894610-df63bc536371?w=1000&q=85",
+    image: "/images/pedicure.jpg",
   },
   {
     id: 7,
     title: "A Touch of Elegance",
-    category: "Makeup",
-    image: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=1000&q=85",
+    category: "inside Lumiere",
+    image: "/images//home-interior.jpg",
   },
   {
     id: 8,
@@ -53,9 +53,9 @@ const galleryImages = [
   },
   {
     id: 9,
-    title: "The Beauty of Hair",
-    category: "Hair",
-    image: "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=1000&q=85",
+    title: "The Art of Serenity",
+    category: "salon",
+    image: "/images/salon-interior.jpg",
   },
 ];
 

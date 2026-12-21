@@ -11,43 +11,97 @@ function AdminLogin() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
+  const [resetMessage, setResetMessage] = useState("");
 
   const handleLogin = async (e) => {
     e.preventDefault();
 
+    if (loading) return;
+
     setError("");
     setLoading(true);
 
-    // Authenticate using Supabase
-    const { data, error: loginError } =
-      await supabase.auth.signInWithPassword({
-        email: email.trim().toLowerCase(),
-        password,
-      });
+    try {
+      // Step 1: Authenticate with Supabase
+      const { data, error: loginError } =
+        await supabase.auth.signInWithPassword({
+          email: email.trim().toLowerCase(),
+          password,
+        });
 
-    if (loginError) {
-      setError("Invalid email or password. Please try again.");
+      if (loginError || !data?.user) {
+        setError("Invalid email or password. Please try again.");
+        return;
+      }
+
+      // Step 2: Verify administrator role
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", data.user.id)
+        .single();
+
+      if (profileError || profile?.role !== "admin") {
+        // Remove the session if the user is not an administrator
+        const { error: signOutError } = await supabase.auth.signOut();
+
+        if (signOutError) {
+          console.error("Sign-out error:", signOutError);
+        }
+
+        setError("You do not have administrator access.");
+        return;
+      }
+
+      // Step 3: Navigate to admin dashboard
+      navigate("/admin", { replace: true });
+
+    } catch (err) {
+      console.error("Admin login error:", err);
+
+      setError(
+        "Unable to sign in. Please check your connection and try again."
+      );
+    } finally {
       setLoading(false);
-      return;
     }
-
-    // Check whether this account has admin privileges
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", data.user.id)
-      .single();
-
-    if (profileError || profile?.role !== "admin") {
-      await supabase.auth.signOut();
-      setError("You do not have administrator access.");
-      setLoading(false);
-      return;
-    }
-
-    navigate("/admin", { replace: true });
   };
+   const handleForgotPassword = async () => {
+  setError("");
+  setResetMessage("");
 
+  const adminEmail = email.trim().toLowerCase();
+
+  if (!adminEmail) {
+    setError("Please enter your admin email address first.");
+    return;
+  }
+
+  setResetLoading(true);
+
+  try {
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      adminEmail,
+      {
+        redirectTo: `${window.location.origin}/reset-password`,
+      }
+    );
+
+    if (error) {
+      throw error;
+    }
+
+    setResetMessage(
+      "If an account exists for this email, a password recovery link will be sent."
+    );
+  } catch (err) {
+    console.error("Password reset error:", err);
+    setError("Unable to send the recovery email. Please try again.");
+  } finally {
+    setResetLoading(false);
+  }
+};
   return (
     <main className="admin-login-page">
       <div className="admin-login-card">
@@ -76,7 +130,9 @@ function AdminLogin() {
                 setEmail(e.target.value);
                 setError("");
               }}
+              autoComplete="username"
               required
+              disabled={loading}
             />
           </div>
 
@@ -91,11 +147,32 @@ function AdminLogin() {
                 setPassword(e.target.value);
                 setError("");
               }}
+              autoComplete="current-password"
               required
+              disabled={loading}
             />
           </div>
+          <div className="forgot-password-wrapper">
+              <button
+                type="button"
+                className="forgot-password-link"
+                onClick={handleForgotPassword}
+                disabled={resetLoading || loading}
+              >
+                {resetLoading ? "SENDING..." : "Forgot Password?"}
+              </button>
+            </div>
 
-          {error && <p className="login-error">{error}</p>}
+            {resetMessage && (
+              <p className="login-success" role="status">
+                {resetMessage}
+              </p>
+            )}
+          {error && (
+            <p className="login-error" role="alert">
+              {error}
+            </p>
+          )}
 
           <button
             type="submit"

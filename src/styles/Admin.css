@@ -1154,3 +1154,48 @@
   color: #80684f;
   font-weight: 500;
 }
+/* Cancel appointment button */
+.admin-btn-cancel {
+  background: #fff4f2;
+  color: #a34d43;
+  border: 1px solid #e8c5bf;
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.admin-btn-cancel:hover {
+  background: #a34d43;
+  color: #ffffff;
+  border-color: #a34d43;
+}
+
+.admin-btn-cancel:focus-visible {
+  outline: 2px solid #a34d43;
+  outline-offset: 3px;
+}
+/* Confirm appointment button */
+.admin-btn-confirm {
+  background: #8b7355;
+  color: #ffffff;
+  border: 1px solid #8b7355;
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.admin-btn-confirm:hover {
+  background: #6f5942;
+  border-color: #6f5942;
+}
+
+.admin-btn-confirm:focus-visible {
+  outline: 2px solid #8b7355;
+  outline-offset: 3px;
+}

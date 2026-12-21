@@ -1190,31 +1190,22 @@ function Admin() {
                                   </button>
 
                                   {appointment.status === "Pending" && (
-                                    <>
-                                      <button
-                                        className="confirm-btn"
-                                        onClick={() =>
-                                          updateStatus(
-                                            appointment.id,
-                                            "Confirmed"
-                                          )
-                                        }
-                                      >
-                                        Confirm
-                                      </button>
+                                    <button
+                                      className="admin-btn-confirm"
+                                      onClick={() => updateStatus(appointment.id, "Confirmed")}
+                                    >
+                                      Confirm
+                                    </button>
+                                  )}
 
-                                      <button
-                                        className="cancel-btn"
-                                        onClick={() =>
-                                          updateStatus(
-                                            appointment.id,
-                                            "Cancelled"
-                                          )
-                                        }
-                                      >
-                                        Cancel
-                                      </button>
-                                    </>
+                                  {["Pending", "Confirmed"].includes(appointment.status) && (
+                                    <button
+                                      className="admin-btn-cancel"
+                                      onClick={() => updateStatus(appointment.id, "Cancelled")}
+                                    >
+
+                                      Cancel
+                                    </button>
                                   )}
                                 </div>
                               </td>
@@ -1773,26 +1764,26 @@ function Admin() {
 
               <div className="appointment-actions">
                 {selectedAppointment.status === "Pending" && (
-                  <>
                     <button
-                      className="confirm-btn"
+                      className="admin-btn-cancel"
                       onClick={() =>
                         updateStatus(selectedAppointment.id, "Confirmed")
                       }
                     >
-                      Confirm Appointment
+                      Confirm
                     </button>
+                  )}
 
+                  {["Pending", "Confirmed"].includes(selectedAppointment.status) && (
                     <button
-                      className="cancel-btn"
-                      onClick={() =>
-                        updateStatus(selectedAppointment.id, "Cancelled")
-                      }
-                    >
-                      Cancel Appointment
-                    </button>
-                  </>
-                )}
+                    className="admin-btn-cancel"
+                    onClick={() =>
+                      updateAppointmentStatus(selectedAppointment.id, "Cancelled")
+                    }
+                  >
+                    Cancel
+                  </button>
+                  )}
 
                 <button
                   className="modal-done-btn"

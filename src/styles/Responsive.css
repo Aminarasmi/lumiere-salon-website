@@ -1,38 +1,331 @@
 
-/* TABLETS */
+/* =========================================
+   TABLET RESPONSIVE STYLES
+========================================= */
 
 @media (max-width: 1024px) {
+  .navbar-inner {
+    padding: 0 5%;
+  }
+
   .nav-links {
-    gap: 18px;
+    gap: 22px;
   }
 
-  .nav-booking {
-    padding: 13px;
-    font-size: 9px;
+  .section-padding {
+    padding: 85px 6%;
   }
 
-  .service-image {
-    height: 300px;
+  .home-hero {
+    min-height: 600px;
   }
 
-  .service-info h3 {
-    font-size: 24px;
+  .home-experience {
+    min-height: 580px;
   }
 
-  .experience-content {
-    padding: 60px 9%;
-  }
-
-  .footer-main {
-    grid-template-columns: repeat(2, 1fr);
+  .home-experience-image {
+    min-height: 580px;
   }
 }
 
-/* MOBILE NAVIGATION */
+
+/* =========================================
+   MOBILE MENU DEFAULT
+========================================= */
+
+.menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--espresso, #3d3028);
+  font-size: 25px;
+  cursor: pointer;
+  padding: 8px;
+  line-height: 1;
+}
+
+
+/* =========================================
+   MOBILE RESPONSIVE STYLES
+========================================= */
 
 @media (max-width: 768px) {
+
+  /* Navbar */
+
   .navbar {
     height: 75px;
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+  }
+
+  .navbar-inner {
+    width: 90%;
+    height: 100%;
+    padding: 0;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+  }
+
+  .brand {
+    margin-right: auto;
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    font-size: 25px;
+  }
+
+  .brand-subtitle {
+    font-size: 9px;
+    letter-spacing: 3px;
+  }
+
+  /* Hamburger button */
+
+  .menu-toggle {
+    display: flex;
+    margin-left: auto;
+    z-index: 1002;
+  }
+
+  .menu-toggle:focus-visible {
+    outline: 2px solid var(--taupe, #8b7355);
+    outline-offset: 4px;
+  }
+
+  /* Hide desktop booking button */
+
+  .nav-booking {
+    display: none;
+  }
+
+  /* Mobile navigation dropdown */
+
+  .nav-links {
+    position: absolute;
+    top: 75px;
+    left: -5.55%;
+    width: 111.1%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    padding: 10px 0 20px;
+    background: var(--ivory, #f8f5f0);
+    border-top: 1px solid #e8e0d7;
+    box-shadow: 0 12px 20px rgba(53, 42, 36, 0.08);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-10px);
+
+    transition:
+      opacity 0.25s ease,
+      transform 0.25s ease,
+      visibility 0.25s ease;
+
+    z-index: 1001;
+  }
+
+  .nav-links.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .nav-link {
+    display: block;
+    width: 100%;
+    padding: 14px 20px;
+    text-align: center;
+    font-size: 13px;
+  }
+
+  .nav-link::after {
+    display: none;
+  }
+
+  .nav-link.active-link {
+    color: var(--taupe, #8b7355);
+  }
+
+
+  /* General sections */
+
+  .section-padding {
+    padding: 70px 6%;
+  }
+
+  .hero {
+    min-height: 480px;
+    height: auto;
+  }
+
+  .hero-content {
+    padding: 80px 6%;
+  }
+
+
+  /* Homepage */
+
+  .home-hero {
+    min-height: 570px;
+    height: auto;
+  }
+
+  .home-intro {
+    padding: 75px 6%;
+  }
+
+  .home-services {
+    padding: 75px 6%;
+  }
+
+  .home-service-grid {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+
+  .home-service-card-2,
+  .home-service-card-3 {
+    margin-top: 0;
+  }
+
+  .home-service-card img {
+    height: 320px;
+  }
+
+  .home-experience {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .home-experience-image {
+    min-height: 380px;
+  }
+
+  .home-experience-content {
+    padding: 65px 8%;
+  }
+
+  .home-testimonials {
+    padding: 75px 6%;
+  }
+
+  .home-testimonial-grid {
+    grid-template-columns: 1fr;
+    gap: 25px;
+    margin-top: 35px;
+  }
+
+  .home-booking-banner {
+    padding: 75px 6%;
+  }
+
+
+  /* About page */
+
+  .about-hero {
+    min-height: 380px;
+  }
+
+  .about-story {
+    padding: 70px 6%;
+  }
+
+
+  /* Services page */
+
+  .services-hero {
+    min-height: 350px;
+  }
+
+  .services-section {
+    padding: 70px 6%;
+  }
+
+  .services-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+  }
+
+
+  /* Gallery page */
+
+  .gallery-hero {
+    min-height: 320px;
+  }
+
+  .gallery-intro {
+    padding: 65px 6% 35px;
+  }
+
+  .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+
+  /* Booking page */
+
+  .booking-hero {
+    min-height: 300px;
+  }
+
+  .booking-container {
+    padding: 65px 5% 80px;
+  }
+
+
+  /* Contact page */
+
+  .contact-hero {
+    min-height: 320px;
+  }
+
+  .contact-section {
+    padding: 65px 6%;
+  }
+
+  .contact-container {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+
+  /* Footer */
+
+  .footer {
+    padding: 55px 6% 25px;
+  }
+
+  .footer-content {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30px;
+  }
+}
+
+
+/* =========================================
+   SMALL MOBILE RESPONSIVE STYLES
+========================================= */
+
+@media (max-width: 480px) {
+
+  /* Navbar */
+
+  .navbar {
+    height: 68px;
   }
 
   .navbar-inner {
@@ -40,191 +333,129 @@
   }
 
   .brand-name {
-    font-size: 29px;
+    font-size: 22px;
   }
 
-  .menu-toggle {
-    display: block;
-    border: none;
-    background: none;
-    font-size: 25px;
-    color: var(--espresso);
-    cursor: pointer;
-    order: 3;
-  }
-
-  .nav-booking {
-    display: none;
+  .brand-subtitle {
+    font-size: 8px;
+    letter-spacing: 2.5px;
   }
 
   .nav-links {
-    display: none;
-    position: absolute;
-    top: 75px;
-    left: 0;
-    width: 100%;
-    background: var(--ivory);
-    flex-direction: column;
-    align-items: center;
-    padding: 30px;
-    gap: 25px;
-    border-top: 1px solid var(--cream);
-    box-shadow: 0 10px 20px rgba(0,0,0,0.06);
+    top: 68px;
   }
 
-  .nav-links.active {
-    display: flex;
+  .menu-toggle {
+    font-size: 23px;
   }
 
-  .nav-link {
-    font-size: 12px;
-  }
 
-  /* HERO */
+  /* General sections */
+
+  .section-padding {
+    padding: 60px 5%;
+  }
 
   .hero {
-    min-height: 650px;
-    height: auto;
-  }
-
-  .hero-image {
-    background-position: 60% center;
-    background-image:
-      linear-gradient(
-        90deg,
-        rgba(248,245,240,0.96),
-        rgba(248,245,240,0.75)
-      ),
-      url('https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?w=1200&q=85');
+    min-height: 420px;
   }
 
   .hero-content {
-    padding: 95px 0;
+    padding: 65px 5%;
   }
 
-  .hero h1 {
-    font-size: clamp(57px, 12vw, 78px);
+
+  /* Homepage */
+
+  .home-hero {
+    min-height: 520px;
   }
 
-  .hero-content > p {
-    max-width: 380px;
+  .home-intro {
+    padding: 60px 5%;
   }
 
-  .hero-actions {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 23px;
+  .home-services {
+    padding: 60px 5%;
   }
 
-  .hero-note {
-    margin-top: 55px;
+  .home-service-card img {
+    height: 270px;
   }
 
-  .hero-side-text {
-    display: none;
+  .home-experience-image {
+    min-height: 300px;
   }
 
-  /* SECTIONS */
-
-  .section-padding {
-    padding: 75px 7%;
+  .home-experience-content {
+    padding: 55px 7%;
   }
 
-  .section-heading {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 22px;
+  .home-testimonials {
+    padding: 60px 5%;
   }
 
-  .service-grid {
+  .home-booking-banner {
+    padding: 65px 5%;
+  }
+
+
+  /* About page */
+
+  .about-hero {
+    min-height: 320px;
+  }
+
+
+  /* Services page */
+
+  .services-grid {
     grid-template-columns: 1fr;
-    gap: 40px;
+    gap: 25px;
   }
 
-  .service-image {
-    height: 400px;
-  }
 
-  /* EXPERIENCE */
+  /* Gallery page */
 
-  .experience-section {
+  .gallery-grid {
     grid-template-columns: 1fr;
   }
 
-  .experience-image {
-    min-height: 350px;
-    height: 350px;
+
+  /* Booking page */
+
+  .booking-container {
+    padding: 55px 5% 65px;
   }
 
-  .experience-content {
-    padding: 75px 8%;
+
+  /* Contact page */
+
+  .contact-section {
+    padding: 55px 5%;
   }
 
-  /* TESTIMONIALS */
 
-  .testimonial-grid {
+  /* Footer */
+
+  .footer-content {
     grid-template-columns: 1fr;
-    gap: 15px;
-  }
-
-  .testimonial-card > p {
-    min-height: auto;
-  }
-
-  /* FOOTER */
-
-  .footer {
-    padding: 60px 7% 25px;
-  }
-
-  .footer-main {
-    grid-template-columns: 1fr 1fr;
-    gap: 40px 20px;
+    gap: 25px;
   }
 }
 
-/* SMALL MOBILE */
 
-@media (max-width: 480px) {
-  .hero {
-    min-height: 600px;
-  }
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================= */
 
-  .hero h1 {
-    font-size: 58px;
-  }
-
-  .hero-content > p {
-    font-size: 12px;
-  }
-
-  .hero-actions .button {
-    padding: 16px;
-  }
-
-  h2 {
-    font-size: 43px;
-  }
-
-  .service-image {
-    height: 310px;
-  }
-
-  .service-info h3 {
-    font-size: 25px;
-  }
-
-  .booking-banner {
-    padding: 75px 20px;
-  }
-
-  .footer-main {
-    grid-template-columns: 1fr;
-  }
-
-  .footer-bottom {
-    flex-direction: column;
-    gap: 15px;
-    line-height: 1.5;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
