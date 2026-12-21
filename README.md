@@ -137,28 +137,37 @@ The Gemini API key must be configured as a server-side Supabase Edge Function se
 
 ## Screenshots
 
-Add screenshots of the actual application in a `docs/screenshots/` folder.
+### Desktop View
 
-Suggested screenshots:
+| Homepage | Services |
+|---|---|
+| ![Homepage](docs/screenshots/desktop/homepage.png) | ![Services](docs/screenshots/desktop/services.png) |
 
-- Homepage
-- About page
-- Services page
-- Gallery
-- Appointment booking
-- Payment page
-- AI Beauty Assistant
-- Admin dashboard
+### Booking and AI Assistant
 
-Example Markdown:
+| Booking | AI Beauty Assistant |
+|---|---|
+| ![Booking](docs/screenshots/desktop/booking.png) | ![AI Assistant](docs/screenshots/desktop/beauty-assistant.png) |
 
-```markdown
-![LUMIÈRE Homepage](docs/screenshots/homepage.png)
+### Payment and Admin Dashboard
 
-![Booking Page](docs/screenshots/booking.png)
+| Payment | Admin Dashboard |
+|---|---|
+| ![Payment](docs/screenshots/desktop/booking-form.png) | ![Admin Dashboard](docs/screenshots/desktop/admin-dashboard.png) |
 
-![Admin Dashboard](docs/screenshots/admin-dashboard.png)
-```
+### Mobile View
+
+| Homepage | Services |
+|---|---|
+| ![Mobile Homepage](docs/screenshots/mobile/homepage.jpeg) | ![Mobile Services](docs/screenshots/mobile/services.jpeg) |
+
+| Booking | AI Beauty Assistant |
+|---|---|
+| ![Mobile Booking](docs/screenshots/mobile/booking.jpeg) | ![Mobile AI Assistant](docs/screenshots/mobile/beauty-assistant.jpeg) |
+
+## Project Documentation
+
+For detailed information about the project, technologies, architecture, features and AI integration, see [Project Documentation](PROJECT_DOCUMENTATION.md).
 
 ## Deployment
 
