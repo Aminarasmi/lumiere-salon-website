@@ -191,3 +191,9 @@ GitHub: https://github.com/Aminarasmi
 ---
 
 *LUMIÈRE – Beauty, Care & Serenity.*
+
+## Project Documentation
+
+For detailed information about the project, technologies,
+architecture, features and AI integration, see
+[Project Documentation](PROJECT_DOCUMENTATION.md).
